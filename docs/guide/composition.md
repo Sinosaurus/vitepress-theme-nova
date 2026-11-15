@@ -28,7 +28,7 @@ import { themeViteConfig } from '@sinosaurus/vitepress-theme/node'
 const vite = mergeConfig(existingViteConfig, themeViteConfig())
 ```
 
-`themeViteConfig()` 添加两个上游插件到 `ssr.noExternal`。如果已有 `noExternal: true`，仍保持全量转译；不要再把这些插件加入 `ssr.external`。
+`themeViteConfig()` 把主题包与两个上游插件加入 `ssr.noExternal`，并预先优化 Mermaid 开发依赖，避免首次动态导入遇到优化器重载竞态。如果已有 `noExternal: true`，仍保持全量转译；不要再把这些插件加入 `ssr.external`。
 
 在原有 Markdown 回调中调用 `themeMarkdown(md, { demoRoot })`。它保留非 Mermaid 的 fence 渲染器；同一个文档配置中只安装一套 Mermaid fence 插件。
 

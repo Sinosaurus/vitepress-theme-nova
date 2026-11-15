@@ -2,7 +2,7 @@
 layout: home
 hero:
   name: 文档，也可以很生动。
-  text: 组件、源码与图表，一处呈现。
+  text: 组件 · 源码 · 图表
   tagline: 一个可组合的 VitePress 2 主题。保留熟悉的阅读体验，让每个示例都能运行、查看和探索。
   actions:
     - theme: brand

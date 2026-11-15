@@ -90,5 +90,6 @@ describe('theme markdown', () => {
     expect(config.ssr.noExternal).toContain('other')
     expect(config.ssr.noExternal).toContain('vitepress-demo-plugin')
     expect(config.ssr.external).toEqual(['native'])
+    expect(config.optimizeDeps.include).toContain('mermaid')
   })
 })

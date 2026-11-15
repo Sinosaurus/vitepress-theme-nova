@@ -12,6 +12,7 @@ test('tags follow route, remain visible on narrow screens, and back navigation w
   await expect(page.locator('.st-nav-tags')).toHaveText('v0.1主题')
   await page.getByRole('link', { name: '探索组件演示' }).click()
   await expect(page.locator('.st-nav-tags')).toHaveText('DemoVue 3')
+  expect(await page.locator('.st-nav-tag').evaluateAll(tags => tags.every(el => el.scrollWidth <= el.clientWidth))).toBe(true)
   await page.goBack()
   await expect(page.locator('.st-nav-tags')).toHaveText('v0.1主题')
   await page.goForward()

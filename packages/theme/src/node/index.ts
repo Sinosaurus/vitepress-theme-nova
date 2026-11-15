@@ -102,6 +102,8 @@ export function themeMarkdown(md: MarkdownIt, options: ThemeMarkdownOptions): vo
 /** Merge this fragment with Vite's mergeConfig; do not overwrite consumer ssr options. */
 export function themeViteConfig() {
   return {
+    // Discover Mermaid before the first dynamic import to avoid optimizer reload races.
+    optimizeDeps: { include: ['mermaid'] },
     ssr: {
       noExternal: ['@sinosaurus/vitepress-theme', 'vitepress-demo-plugin', 'vitepress-plugin-mermaid-image-preview'],
     },

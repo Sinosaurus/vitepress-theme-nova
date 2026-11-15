@@ -37,6 +37,10 @@
 
 GitHub Actions 工作流运行安装、完整检查、现代 Chromium E2E 与独立开发模式 HMR，并保留截图与失败轨迹。确切 CI 状态以当前提交的 Actions 结果为准，未运行的工作流不计通过。工作流不部署网站。
 
+## 依赖安全检查
+
+直接 Markdown 依赖已固定到修复版本 `markdown-it@14.3.3`。`npm audit` 剩余 3 项 low 均来自 Mermaid → KaTeX 依赖链（[GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7)）；当前锁定 Mermaid 范围无自动修复，未强行覆盖为可能不兼容的 KaTeX 次版本。项目只构建可信 Markdown/Vue 源码。
+
 ## 可复现命令
 
 ```sh

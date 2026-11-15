@@ -10,6 +10,8 @@ test('Vue and TS changes update runtime and displayed source without manual relo
   try {
     await page.goto('/components')
     await expect(page.getByTestId('counter-value')).toHaveText('0')
+    await expect(page.locator('.iris-mermaid img')).toHaveCount(1)
+    await expect.poll(() => page.locator('.iris-mermaid img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
     await writeFile(vueFile, originalVue.replace('每一次点击，都看得见。', 'Vue HMR 验证已更新。'))
     await expect(page.getByRole('heading', { name: 'Vue HMR 验证已更新。' })).toBeVisible()
     const demo = page.locator('.vitepress-demo-plugin__container').first()
@@ -20,8 +22,8 @@ test('Vue and TS changes update runtime and displayed source without manual relo
     // Page HMR may recreate the source panel, so reopen/select inside the retry.
     await expect(async () => {
       const expand = demo.locator('svg.lucide-code')
-      if (await expand.count()) await expand.click()
-      await demo.locator('.vitepress-demo-plugin-file-tabs').getByText('helpers.ts', { exact: true }).click()
+      if (await expand.count()) await expand.click({ timeout: 1_000 })
+      await demo.locator('.vitepress-demo-plugin-file-tabs').getByText('helpers.ts', { exact: true }).click({ timeout: 1_000 })
       await expect(demo.locator('pre code')).toContainText('return current + 2', { timeout: 1_000 })
     }).toPass({ timeout: 15_000 })
     await page.getByRole('button', { name: '重置', exact: true }).click()
