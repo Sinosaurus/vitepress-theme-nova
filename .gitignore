@@ -1,0 +1,8 @@
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+test-results/
+playwright-report/
+*.tgz
+.DS_Store
+packages/theme/dist/

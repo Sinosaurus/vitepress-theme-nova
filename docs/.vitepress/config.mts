@@ -1,0 +1,41 @@
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitepress'
+import type { ThemeConfig } from '@sinosaurus/vitepress-theme'
+import { themeMarkdown, themeViteConfig } from '@sinosaurus/vitepress-theme/node'
+
+const demoRoot = fileURLToPath(new URL('../examples', import.meta.url))
+
+export default defineConfig<ThemeConfig>({
+  title: 'Sinosaurus',
+  description: 'VitePress 2 主题 · 让组件、源码和图表在文档中相遇。',
+  lang: 'zh-CN',
+  cleanUrls: true,
+  base: process.env.DOCS_BASE ?? '/',
+  vite: themeViteConfig(),
+  markdown: { config(md) { themeMarkdown(md, { demoRoot }) } },
+  themeConfig: {
+    logo: '/logo.svg',
+    navTags: [{ text: 'v0.1', tone: 'neutral' }, { text: '主题', tone: 'brand' }],
+    nav: [
+      { text: '开始使用', link: '/guide/getting-started' },
+      { text: '组件演示', link: '/components' },
+      { text: '图表预览', link: '/mermaid' },
+    ],
+    sidebar: [
+      { text: '主题指南', items: [
+        { text: '快速开始', link: '/guide/getting-started' },
+        { text: '左上角标签', link: '/guide/tags' },
+        { text: '接入与扩展', link: '/guide/composition' },
+      ] },
+      { text: '交互实验室', items: [
+        { text: '组件与多文件源码', link: '/components' },
+        { text: 'Mermaid 与图片', link: '/mermaid' },
+        { text: '验证与兼容边界', link: '/guide/validation' },
+      ] },
+    ],
+    outline: { label: '本页目录', level: [2, 3] },
+    docFooter: { prev: '上一页', next: '下一页' },
+    returnToTopLabel: '回到顶部', sidebarMenuLabel: '菜单', darkModeSwitchLabel: '切换深色模式',
+    footer: { message: 'Built on VitePress · 组件、源码与图表，一处呈现。' },
+  },
+})

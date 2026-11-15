@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test'
+import { readFile, writeFile } from 'node:fs/promises'
+
+// Run in isolation: this test temporarily edits fixtures and restores both files.
+test('Vue and TS changes update runtime and displayed source without manual reload', async ({ page }) => {
+  const vueFile = 'docs/examples/Counter.vue'
+  const tsFile = 'docs/examples/helpers.ts'
+  const originalVue = await readFile(vueFile, 'utf8')
+  const originalTs = await readFile(tsFile, 'utf8')
+  try {
+    await page.goto('/components')
+    await expect(page.getByTestId('counter-value')).toHaveText('0')
+    await writeFile(vueFile, originalVue.replace('每一次点击，都看得见。', 'Vue HMR 验证已更新。'))
+    await expect(page.getByRole('heading', { name: 'Vue HMR 验证已更新。' })).toBeVisible()
+    const demo = page.locator('.vitepress-demo-plugin__container').first()
+    await demo.locator('svg.lucide-code').click()
+    await expect(demo.locator('pre code')).toContainText('Vue HMR 验证已更新。')
+    await writeFile(tsFile, originalTs.replace('current + 1', 'current + 2'))
+    await page.getByRole('button', { name: '重置', exact: true }).click()
+    await page.getByRole('button', { name: '增加计数' }).click()
+    await expect(page.getByTestId('counter-value')).toHaveText('2')
+    const expand = demo.locator('svg.lucide-code')
+    if (await expand.count()) await expand.click()
+    await demo.locator('.vitepress-demo-plugin-file-tabs').getByText('helpers.ts', { exact: true }).click()
+    await expect(demo.locator('pre code')).toContainText('return current + 2')
+  } finally {
+    await writeFile(vueFile, originalVue)
+    await writeFile(tsFile, originalTs)
+  }
+})

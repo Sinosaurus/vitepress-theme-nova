@@ -1,0 +1,35 @@
+{
+  "name": "@sinosaurus/vitepress-theme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Composable VitePress 2 theme: component demos, Mermaid previews and navigation labels",
+  "type": "module",
+  "files": [
+    "src",
+    "dist/node"
+  ],
+  "exports": {
+    ".": "./src/client/index.ts",
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "import": "./dist/node/index.js"
+    },
+    "./style.css": "./src/styles/theme.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "dependencies": {
+    "mermaid": "11.17.2",
+    "vitepress-demo-plugin": "1.8.0",
+    "vitepress-plugin-mermaid-image-preview": "0.1.2"
+  },
+  "peerDependencies": {
+    "vitepress": "^2.0.0-0",
+    "vue": "^3.5.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.node.json",
+    "prepack": "npm run build"
+  }
+}

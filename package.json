@@ -1,0 +1,38 @@
+{
+  "name": "vitepress-theme-sinosaurus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/theme"
+  ],
+  "scripts": {
+    "dev": "npm run build:theme && vitepress dev docs --host 127.0.0.1",
+    "build": "npm run build:theme && vitepress build docs",
+    "preview": "vitepress preview docs --host 127.0.0.1",
+    "typecheck": "npm run build:theme && vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm test && npm run build",
+    "test:hmr": "playwright test --config playwright.hmr.config.ts",
+    "build:theme": "npm run build --workspace @sinosaurus/vitepress-theme"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/markdown-it": "14.1.2",
+    "@types/node": "26.6.5",
+    "@vitejs/plugin-vue": "6.0.10",
+    "markdown-it": "14.1.1",
+    "typescript": "6.0.2",
+    "vitepress": "2.0.0-alpha.19",
+    "vitest": "5.0.4",
+    "vue": "3.5.43",
+    "vue-tsc": "3.3.13"
+  },
+  "dependencies": {
+    "@sinosaurus/vitepress-theme": "file:packages/theme"
+  }
+}
