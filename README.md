@@ -79,9 +79,9 @@ export { default } from '@sinosaurus/vitepress-theme'
 
 ## 验证与限制
 
-见 [VALIDATION.md](VALIDATION.md)，不把生产构建等同于交互通过。完整依赖锁定在 `package-lock.json`。
+类型检查、27 项单元测试、生产构建、tgz 独立消费者构建与现代 Chromium 核心 E2E 已通过。见 [VALIDATION.md](VALIDATION.md) 和 [最新 CI](https://github.com/Sinosaurus/vitepress-theme-sinosaurus/actions)，不把生产构建等同于交互通过。完整依赖锁定在 `package-lock.json`。
 
 - 上游弹窗使用原生 `<dialog>`，**Chrome 90 不支持**；未承诺兼容老浏览器。
-- **真实 ARM 性能、冷缓存断网浏览、完全离线安装**需分别验收。
+- **真实 ARM 性能、物理断网、完全离线安装**需分别验收。冷浏览器阻断外网测试已通过。
 - Demo 插件在客户端用 Shiki 高亮，体积尚未优化；无需 CDN，但不是极小首屏方案。
 - 仓库未自动部署网站，未发布 npm 包。私有仓库不隐式公开。

@@ -30,7 +30,7 @@ function inside(root: string, file: string): boolean {
 export function themeMarkdown(md: MarkdownIt, options: ThemeMarkdownOptions): void {
   if (!path.isAbsolute(options.demoRoot)) fail('demoRoot must be absolute')
   const root = realpathSync(options.demoRoot)
-  if (!statSync(root).isDirectory() || /['"\r\n\\]/.test(root)) fail('Invalid demoRoot')
+  if (!statSync(root).isDirectory() || /['"\r\n]/.test(root)) fail('Invalid demoRoot')
   const original = { html_inline: md.renderer.rules.html_inline!, html_block: md.renderer.rules.html_block! }
   vitepressDemoPlugin(md, { demoDir: root, tab: { order: 'vue', select: 'vue' } })
 

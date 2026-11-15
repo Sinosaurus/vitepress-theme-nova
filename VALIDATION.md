@@ -10,17 +10,32 @@
 - `npm pack --workspace @sinosaurus/vitepress-theme` 打包通过；独立消费者使用真实 `.tgz` 安装后生产构建通过，不依赖 workspace 软链接。Node 入口预编译 JS，浏览器入口由 Vite 转译。
 - VitePress preview HTTP 服务可启动。dev 使用 `127.0.0.1` 可启动；此宿主 `0.0.0.0` 模式遇 `uv_interface_addresses` 权限限制。
 
+## 真实浏览器 CI 已通过
+
+提交 `640ac7165aa8854bf565a34d69077396797f67e0` 的 [GitHub Actions](https://github.com/Sinosaurus/vitepress-theme-sinosaurus/actions/runs/43661288452) 全部通过。现代 Chromium 实际验证 4 项流程：
+
+- 标签随路由更新、前进/后退、390px 窄屏无横向溢出。
+- 计数器、重置、多文件源码、实际读取剪贴板核对复制、深色模式和代码收起。
+- Mermaid 与预览图片正尺寸、缩放、Esc/按钮/背景关闭、焦点还原、路由关闭与滚动锁清理。
+- 全新浏览器上下文阻断非同源网络后，组件、源码高亮、Mermaid 与预览可使用，未发现外联请求。此项不是完全离线安装，也不是物理断网。
+
+新增的独立 HMR 与视觉截图门禁以最新 Actions 结果为准。
+
 ## 环境阻塞 / 尚未验收
 
-- 本地真实 Chromium 在打开页面前失败：`socket() failed: Operation not permitted`。因此 Playwright 的 4 条生产浏览器用例均在 browser launch 阶段被阻塞，**不计为 UI 通过**。截图、弹窗正尺寸、复制、主题切换、路由清理、窄屏和外网阻断测试等待可运行的浏览器环境。
-- 已提供 `npm run test:e2e` 与独立 `npm run test:hmr`。HMR 已实现并通过依赖登记单元测试，但 Vue/TS 修改后的真实浏览器行为和源码面板同步未验收。
+- 本地真实 Chromium 在打开页面前失败：`socket() failed: Operation not permitted`。因此本地 Playwright 在 browser launch 阶段被阻塞。随后已改用 GitHub Actions 的现代 Chromium，通过上述真实浏览器用例；两种环境的结果分别保留。
+- 已提供 `npm run test:e2e` 与独立 `npm run test:hmr`。HMR 已实现并通过依赖登记单元测试，但 Vue/TS 修改后的真实浏览器行为和源码面板同步由新增独立 HMR 门禁验证，是否通过请查看当前提交的 Actions。
 - 完全离线安装未测试；示例资源均在本地且禁用外部 Playground，但静态检查不等于冷缓存断网验证。
 - 无真实 ARM 或 Chrome 90 环境。**Chrome 90 不受支持**：上游插件要求原生 `<dialog>`，其他现代产物/API 也未做老版本适配。
 - Demo 插件仍在客户端调用 Shiki；存在大于 500 kB 的语言或图表 chunk，构建会给出体积警告。本版不宣称 ARM 性能优化完成。
 
+## 产物体积
+
+本次合成站完整生成 JS 为 417 个文件、13,771,199 原始字节、各文件 gzip 求和 2,952,264 字节。包含 lean 与懒加载文件，不是首屏下载量，也不代表 ARM 性能。
+
 ## CI
 
-GitHub Actions 工作流运行安装、完整检查与现代 Chromium E2E。确切 CI 状态以当前提交的 Actions 结果为准，未运行的工作流不计通过。工作流不部署网站。
+GitHub Actions 工作流运行安装、完整检查、现代 Chromium E2E 与独立开发模式 HMR。确切 CI 状态以当前提交的 Actions 结果为准，未运行的工作流不计通过。工作流不部署网站。
 
 ## 可复现命令
 
