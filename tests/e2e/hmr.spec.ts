@@ -16,13 +16,17 @@ test('Vue and TS changes update runtime and displayed source without manual relo
     await demo.locator('svg.lucide-code').click()
     await expect(demo.locator('pre code')).toContainText('Vue HMR 验证已更新。')
     await writeFile(tsFile, originalTs.replace('current + 1', 'current + 2'))
+    // Wait for the changed source to reach the page before clicking the new logic.
+    // Page HMR may recreate the source panel, so reopen/select inside the retry.
+    await expect(async () => {
+      const expand = demo.locator('svg.lucide-code')
+      if (await expand.count()) await expand.click()
+      await demo.locator('.vitepress-demo-plugin-file-tabs').getByText('helpers.ts', { exact: true }).click()
+      await expect(demo.locator('pre code')).toContainText('return current + 2', { timeout: 1_000 })
+    }).toPass({ timeout: 15_000 })
     await page.getByRole('button', { name: '重置', exact: true }).click()
     await page.getByRole('button', { name: '增加计数' }).click()
     await expect(page.getByTestId('counter-value')).toHaveText('2')
-    const expand = demo.locator('svg.lucide-code')
-    if (await expand.count()) await expand.click()
-    await demo.locator('.vitepress-demo-plugin-file-tabs').getByText('helpers.ts', { exact: true }).click()
-    await expect(demo.locator('pre code')).toContainText('return current + 2')
   } finally {
     await writeFile(vueFile, originalVue)
     await writeFile(tsFile, originalTs)

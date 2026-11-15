@@ -19,12 +19,12 @@
 - Mermaid 与预览图片正尺寸、缩放、Esc/按钮/背景关闭、焦点还原、路由关闭与滚动锁清理。
 - 全新浏览器上下文阻断非同源网络后，组件、源码高亮、Mermaid 与预览可使用，未发现外联请求。此项不是完全离线安装，也不是物理断网。
 
-新增的独立 HMR 与视觉截图门禁以最新 Actions 结果为准。
+提交 `229dc20b43d4f2397fd9c4875a1d88c48b9bbc09` 的 [第二轮 Actions](https://github.com/Sinosaurus/vitepress-theme-sinosaurus/actions/runs/43661533063) 也全部通过：5 项生产浏览器用例（包含浅色、深色、弹窗与窄屏截图流程）及 1 项独立 HMR。HMR 实际修改 Vue 模板和 TS 辅助函数，在不手动刷新页面的情况下核对组件行为和源码面板同步。
 
 ## 环境阻塞 / 尚未验收
 
 - 本地真实 Chromium 在打开页面前失败：`socket() failed: Operation not permitted`。因此本地 Playwright 在 browser launch 阶段被阻塞。随后已改用 GitHub Actions 的现代 Chromium，通过上述真实浏览器用例；两种环境的结果分别保留。
-- 已提供 `npm run test:e2e` 与独立 `npm run test:hmr`。HMR 已实现并通过依赖登记单元测试，但 Vue/TS 修改后的真实浏览器行为和源码面板同步由新增独立 HMR 门禁验证，是否通过请查看当前提交的 Actions。
+- 已提供 `npm run test:e2e` 与独立 `npm run test:hmr`。HMR 已通过依赖登记单元测试及第二轮 Actions 的真实 Vue/TS 修改回归。
 - 完全离线安装未测试；示例资源均在本地且禁用外部 Playground，但静态检查不等于冷缓存断网验证。
 - 无真实 ARM 或 Chrome 90 环境。**Chrome 90 不受支持**：上游插件要求原生 `<dialog>`，其他现代产物/API 也未做老版本适配。
 - Demo 插件仍在客户端调用 Shiki；存在大于 500 kB 的语言或图表 chunk，构建会给出体积警告。本版不宣称 ARM 性能优化完成。
@@ -35,7 +35,7 @@
 
 ## CI
 
-GitHub Actions 工作流运行安装、完整检查、现代 Chromium E2E 与独立开发模式 HMR。确切 CI 状态以当前提交的 Actions 结果为准，未运行的工作流不计通过。工作流不部署网站。
+GitHub Actions 工作流运行安装、完整检查、现代 Chromium E2E 与独立开发模式 HMR，并保留截图与失败轨迹。确切 CI 状态以当前提交的 Actions 结果为准，未运行的工作流不计通过。工作流不部署网站。
 
 ## 可复现命令
 

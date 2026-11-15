@@ -70,7 +70,7 @@ export { default } from '@sinosaurus/vitepress-theme'
 
 ### 3. 写一个示例
 
-把 `Counter.vue` 放到 `demoRoot`，在 Markdown 中写：
+把 `Counter.vue` 和它导入的 `helpers.ts` 一起放到 `demoRoot`，在 Markdown 中写：
 
 ```html
 <demo vue="Counter.vue" vueFiles="['Counter.vue', 'helpers.ts']" />
