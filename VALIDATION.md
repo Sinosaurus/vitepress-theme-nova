@@ -8,6 +8,7 @@
 - 干净安装、`npm run check`（类型检查、27 项单元测试、生产构建）通过；第三方依赖版本未变。
 - `npm pack --workspace vitepress-theme-nova` 生成 `vitepress-theme-nova-0.1.0.tgz`。独立目录实际安装该 tgz，使用 `createNovaTheme` 命名导出和 `/node` 入口，完整文档生产构建通过，不依赖 workspace 软链接。
 - 浏览器回归新增首页 `Nova` 标题和导航名称断言。本地 Chromium 仍在启动时遇到 `socket() failed: Operation not permitted`，不是页面测试失败；本轮浏览器结果以[当前提交 Actions](https://github.com/Sinosaurus/vitepress-theme-nova/actions)为准。
+- 首轮远端安装、类型检查、27 项单元测试和构建通过；`ubuntu-latest` 升至 26.04 后，Playwright 1.58.2 在浏览器安装阶段拒绝该系统，E2E/HMR 被跳过。工作流现固定 `ubuntu-24.04`，保留原依赖版本和全部检查。
 - 保持私有，不发布 npm、不部署网站；下列 ARM、老浏览器与离线限制不因改名而改变。
 
 ## 已完成
