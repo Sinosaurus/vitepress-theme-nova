@@ -1,6 +1,8 @@
-# Sinosaurus VitePress Theme
+# Nova VitePress Theme
 
 可组合的 VitePress 2 主题：**Mermaid / 图片预览、Vue 组件展示与多文件源码、左上角导航标签**。
+
+主题包名为 `vitepress-theme-nova`，主题工厂为 `createNovaTheme`。根工程 `vitepress-theme-nova-workspace` 仅管理开发与文档，不发布；GitHub 仓库位于 [Sinosaurus/vitepress-theme-nova](https://github.com/Sinosaurus/vitepress-theme-nova)。
 
 ## 运行
 
@@ -38,9 +40,9 @@ packages/theme/               可复用主题包（未发布 npm）
 ## 消费者接入
 
 ```sh
-npm pack --workspace @sinosaurus/vitepress-theme
+npm pack --workspace vitepress-theme-nova
 # 在另一工程安装生成的 tgz
-npm install -D ./sinosaurus-vitepress-theme-0.1.0.tgz vitepress@2.0.0-alpha.19 vue@3.5.43
+npm install -D ./vitepress-theme-nova-0.1.0.tgz vitepress@2.0.0-alpha.19 vue@3.5.43
 ```
 
 `docs/.vitepress/config.mts`：
@@ -48,7 +50,7 @@ npm install -D ./sinosaurus-vitepress-theme-0.1.0.tgz vitepress@2.0.0-alpha.19 v
 ```ts
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
-import { themeMarkdown, themeViteConfig } from '@sinosaurus/vitepress-theme/node'
+import { themeMarkdown, themeViteConfig } from 'vitepress-theme-nova/node'
 
 export default defineConfig({
   vite: themeViteConfig(),
@@ -64,7 +66,7 @@ export default defineConfig({
 `docs/.vitepress/theme/index.ts`：
 
 ```ts
-export { default } from '@sinosaurus/vitepress-theme'
+export { default } from 'vitepress-theme-nova'
 ```
 
 示例路径**相对 demoRoot**，一个标签独占一个 HTML 块：
@@ -79,7 +81,7 @@ export { default } from '@sinosaurus/vitepress-theme'
 
 ## 验证与限制
 
-类型检查、27 项单元测试、生产构建、tgz 独立消费者构建、现代 Chromium 核心 E2E 与 Vue/TS HMR 已通过。见 [VALIDATION.md](VALIDATION.md) 和 [最新 CI](https://github.com/Sinosaurus/vitepress-theme-sinosaurus/actions)，不把生产构建等同于交互通过。完整依赖锁定在 `package-lock.json`。
+类型检查、27 项单元测试、生产构建、tgz 独立消费者构建、现代 Chromium 核心 E2E 与 Vue/TS HMR 已通过。见 [VALIDATION.md](VALIDATION.md) 和 [最新 CI](https://github.com/Sinosaurus/vitepress-theme-nova/actions)，不把生产构建等同于交互通过。完整依赖锁定在 `package-lock.json`。
 
 - 上游弹窗使用原生 `<dialog>`，**Chrome 90 不支持**；未承诺兼容老浏览器。
 - **真实 ARM 性能、物理断网、完全离线安装**需分别验收。冷浏览器阻断外网测试已通过。

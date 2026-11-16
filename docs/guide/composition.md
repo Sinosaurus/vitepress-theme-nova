@@ -2,13 +2,13 @@
 
 ## 组合原有主题
 
-`createSinosaurusTheme` 使用 VitePress 的主题继承，保留 base 主题 hooks，并转发 Layout slots。自定义 Layout 需要渲染 `nav-bar-title-after` 插槽，标签才会显示。
+`createNovaTheme` 使用 VitePress 的主题继承，保留 base 主题 hooks，并转发 Layout slots。自定义 Layout 需要渲染 `nav-bar-title-after` 插槽，标签才会显示。
 
 ```ts
 import MyTheme from './MyTheme'
-import { createSinosaurusTheme } from '@sinosaurus/vitepress-theme'
+import { createNovaTheme } from 'vitepress-theme-nova'
 
-export default createSinosaurusTheme({
+export default createNovaTheme({
   base: MyTheme,
   imageSelector: '.iris-mermaid img, .vp-doc img[data-preview]',
   // mermaid: { theme: 'forest' },
@@ -23,7 +23,7 @@ export default createSinosaurusTheme({
 
 ```ts
 import { mergeConfig } from 'vite'
-import { themeViteConfig } from '@sinosaurus/vitepress-theme/node'
+import { themeViteConfig } from 'vitepress-theme-nova/node'
 
 const vite = mergeConfig(existingViteConfig, themeViteConfig())
 ```

@@ -9,6 +9,8 @@ async function openSources(page: Page) {
 
 test('tags follow route, remain visible on narrow screens, and back navigation works', async ({ page }) => {
   await page.goto('/')
+  await expect(page).toHaveTitle('Nova')
+  await expect(page.locator('.VPNavBarTitle .title')).toContainText('Nova')
   await expect(page.locator('.st-nav-tags')).toHaveText('v0.1主题')
   await page.getByRole('link', { name: '探索组件演示' }).click()
   await expect(page.locator('.st-nav-tags')).toHaveText('DemoVue 3')

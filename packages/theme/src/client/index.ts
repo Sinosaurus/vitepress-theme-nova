@@ -26,13 +26,13 @@ export interface ThemeOptions {
   mermaid?: MermaidThemeConfig
 }
 
-export function createSinosaurusTheme(options: ThemeOptions = {}): Theme {
+export function createNovaTheme(options: ThemeOptions = {}): Theme {
   const base = options.base ?? DefaultTheme
   if (!base.Layout) throw new Error('The base theme must provide a Layout component.')
   const taggedTheme: Theme = {
     extends: base,
     Layout: defineComponent({
-      name: 'SinosaurusLayout',
+      name: 'NovaLayout',
       setup(_, { attrs, slots }) {
         return () => h(base.Layout!, attrs, {
           ...slots,
@@ -48,4 +48,4 @@ export function createSinosaurusTheme(options: ThemeOptions = {}): Theme {
 }
 
 export { NavTags }
-export default createSinosaurusTheme()
+export default createNovaTheme()

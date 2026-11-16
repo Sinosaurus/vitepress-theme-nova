@@ -1,12 +1,12 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
-import type { ThemeConfig } from '@sinosaurus/vitepress-theme'
-import { themeMarkdown, themeViteConfig } from '@sinosaurus/vitepress-theme/node'
+import type { ThemeConfig } from 'vitepress-theme-nova'
+import { themeMarkdown, themeViteConfig } from 'vitepress-theme-nova/node'
 
 const demoRoot = fileURLToPath(new URL('../examples', import.meta.url))
 
 export default defineConfig<ThemeConfig>({
-  title: 'Sinosaurus',
+  title: 'Nova',
   description: 'VitePress 2 主题 · 让组件、源码和图表在文档中相遇。',
   lang: 'zh-CN',
   cleanUrls: true,

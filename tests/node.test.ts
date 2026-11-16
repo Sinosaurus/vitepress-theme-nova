@@ -65,7 +65,7 @@ describe('theme markdown', () => {
     '<div html="../private.vue"><demo vue="Counter.vue" /></div>',
     '<demo vue="Counter.vue" /><demo vue="../private.vue" />',
   ])('rejects unsafe or unsupported input: %s', source => {
-    expect(() => setup().render(source, env())).toThrow('[sinosaurus demo]')
+    expect(() => setup().render(source, env())).toThrow('[nova demo]')
   })
   it('rejects symlink escapes for both entries and source panels', () => {
     symlinkSync(path.join(temp, 'private.vue'), path.join(root, 'link.vue'))
@@ -88,6 +88,7 @@ describe('theme markdown', () => {
   it('merges SSR settings without replacing consumer configuration', () => {
     const config = mergeConfig({ ssr: { noExternal: ['other'], external: ['native'] } }, themeViteConfig())
     expect(config.ssr.noExternal).toContain('other')
+    expect(config.ssr.noExternal).toContain('vitepress-theme-nova')
     expect(config.ssr.noExternal).toContain('vitepress-demo-plugin')
     expect(config.ssr.external).toEqual(['native'])
     expect(config.optimizeDeps.include).toContain('mermaid')

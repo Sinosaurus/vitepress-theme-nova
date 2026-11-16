@@ -13,7 +13,7 @@ navTags:
 
 ```ts
 import { defineConfig } from 'vitepress'
-import type { ThemeConfig } from '@sinosaurus/vitepress-theme'
+import type { ThemeConfig } from 'vitepress-theme-nova'
 
 export default defineConfig<ThemeConfig>({
   themeConfig: {

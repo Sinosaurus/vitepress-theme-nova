@@ -1,1 +1,1 @@
-export { default } from '@sinosaurus/vitepress-theme'
+export { default } from 'vitepress-theme-nova'

@@ -10,7 +10,7 @@ export interface ThemeMarkdownOptions {
 }
 
 function fail(message: string): never {
-  throw new Error(`[sinosaurus demo] ${message}`)
+  throw new Error(`[nova demo] ${message}`)
 }
 
 function inside(root: string, file: string): boolean {
@@ -105,7 +105,7 @@ export function themeViteConfig() {
     // Discover Mermaid before the first dynamic import to avoid optimizer reload races.
     optimizeDeps: { include: ['mermaid'] },
     ssr: {
-      noExternal: ['@sinosaurus/vitepress-theme', 'vitepress-demo-plugin', 'vitepress-plugin-mermaid-image-preview'],
+      noExternal: ['vitepress-theme-nova', 'vitepress-demo-plugin', 'vitepress-plugin-mermaid-image-preview'],
     },
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "vitepress-theme-sinosaurus",
+  "name": "vitepress-theme-nova-workspace",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm test && npm run build",
     "test:hmr": "playwright test --config playwright.hmr.config.ts",
-    "build:theme": "npm run build --workspace @sinosaurus/vitepress-theme"
+    "build:theme": "npm run build --workspace vitepress-theme-nova"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
@@ -33,6 +33,6 @@
     "vue-tsc": "3.3.13"
   },
   "dependencies": {
-    "@sinosaurus/vitepress-theme": "file:packages/theme"
+    "vitepress-theme-nova": "file:packages/theme"
   }
 }

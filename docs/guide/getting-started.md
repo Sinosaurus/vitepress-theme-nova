@@ -1,6 +1,6 @@
 # 快速开始
 
-这是一个可运行的主题仓库，同时包含可复用的 `@sinosaurus/vitepress-theme` 本地包。主题继承 VitePress 默认主题，不替换你已有的内容体系。
+这是一个可运行的主题仓库，同时包含可复用的 `vitepress-theme-nova` 本地包。主题继承 VitePress 默认主题，不替换你已有的内容体系。
 
 ## 运行这个仓库
 
@@ -25,13 +25,13 @@ npm run preview
 该包未发布到 npm。先在本仓库运行：
 
 ```sh
-npm pack --workspace @sinosaurus/vitepress-theme
+npm pack --workspace vitepress-theme-nova
 ```
 
 把生成的 `.tgz` 拷入消费者工程并安装，同时安装精确的 VitePress 与 Vue 版本：
 
 ```sh
-npm install -D ./sinosaurus-vitepress-theme-0.1.0.tgz vitepress@2.0.0-alpha.19 vue@3.5.43
+npm install -D ./vitepress-theme-nova-0.1.0.tgz vitepress@2.0.0-alpha.19 vue@3.5.43
 ```
 
 ### 1. 配置构建扩展
@@ -40,7 +40,7 @@ npm install -D ./sinosaurus-vitepress-theme-0.1.0.tgz vitepress@2.0.0-alpha.19 v
 // docs/.vitepress/config.mts
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
-import { themeMarkdown, themeViteConfig } from '@sinosaurus/vitepress-theme/node'
+import { themeMarkdown, themeViteConfig } from 'vitepress-theme-nova/node'
 
 const demoRoot = fileURLToPath(new URL('../examples', import.meta.url))
 
@@ -63,7 +63,7 @@ export default defineConfig({
 
 ```ts
 // docs/.vitepress/theme/index.ts
-export { default } from '@sinosaurus/vitepress-theme'
+export { default } from 'vitepress-theme-nova'
 ```
 
 主题会加载样式、注册 Mermaid 并挂载一次共用预览弹窗。Demo 插件由 Markdown 自动注入组件，不要再手动重复注册。

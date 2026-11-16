@@ -1,8 +1,8 @@
 {
-  "name": "@sinosaurus/vitepress-theme",
+  "name": "vitepress-theme-nova",
   "version": "0.1.0",
   "private": true,
-  "description": "Composable VitePress 2 theme: component demos, Mermaid previews and navigation labels",
+  "description": "Nova, a composable VitePress 2 theme: component demos, Mermaid previews and navigation labels",
   "type": "module",
   "files": [
     "src",

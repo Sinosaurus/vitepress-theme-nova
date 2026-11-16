@@ -2,24 +2,32 @@
 
 日期：2026-11-15。Linux x64、Node 24.22.1、npm 11.9.0。
 
+## Nova 命名迁移（2026-11-16）
+
+- 主题包为 `vitepress-theme-nova`，根工程为 `vitepress-theme-nova-workspace`；导入、SSR 配置、文档、源码工厂 `createNovaTheme`、站点标题与 N 标识同步更新。GitHub owner、Mermaid 插件及其 Iris API/CSS 保留原值。
+- 干净安装、`npm run check`（类型检查、27 项单元测试、生产构建）通过；第三方依赖版本未变。
+- `npm pack --workspace vitepress-theme-nova` 生成 `vitepress-theme-nova-0.1.0.tgz`。独立目录实际安装该 tgz，使用 `createNovaTheme` 命名导出和 `/node` 入口，完整文档生产构建通过，不依赖 workspace 软链接。
+- 浏览器回归新增首页 `Nova` 标题和导航名称断言。本地 Chromium 仍在启动时遇到 `socket() failed: Operation not permitted`，不是页面测试失败；本轮浏览器结果以[当前提交 Actions](https://github.com/Sinosaurus/vitepress-theme-nova/actions)为准。
+- 保持私有，不发布 npm、不部署网站；下列 ARM、老浏览器与离线限制不因改名而改变。
+
 ## 已完成
 
 - 类型检查：`npm run typecheck` 通过。
 - 单元测试：27 项通过，覆盖原有 fence 保留、Vue 多文件源码、路径越界与符号链接、绑定/表达式拒绝、HMR 依赖登记和 Vite SSR 合并。
 - VitePress 2.0.0-alpha.19 生产构建通过，包括组件、多文件源码、Mermaid、标签指南与使用文档。
-- `npm pack --workspace @sinosaurus/vitepress-theme` 打包通过；独立消费者使用真实 `.tgz` 安装后生产构建通过，不依赖 workspace 软链接。Node 入口预编译 JS，浏览器入口由 Vite 转译。
+- `npm pack --workspace vitepress-theme-nova` 打包通过；独立消费者使用真实 `.tgz` 安装后生产构建通过，不依赖 workspace 软链接。Node 入口预编译 JS，浏览器入口由 Vite 转译。
 - VitePress preview HTTP 服务可启动。dev 使用 `127.0.0.1` 可启动；此宿主 `0.0.0.0` 模式遇 `uv_interface_addresses` 权限限制。
 
 ## 真实浏览器 CI 已通过
 
-提交 `640ac7165aa8854bf565a34d69077396797f67e0` 的 [GitHub Actions](https://github.com/Sinosaurus/vitepress-theme-sinosaurus/actions/runs/43661288452) 全部通过。现代 Chromium 实际验证 4 项流程：
+提交 `640ac7165aa8854bf565a34d69077396797f67e0` 的 [GitHub Actions](https://github.com/Sinosaurus/vitepress-theme-nova/actions/runs/43661288452) 全部通过。现代 Chromium 实际验证 4 项流程：
 
 - 标签随路由更新、前进/后退、390px 窄屏无横向溢出。
 - 计数器、重置、多文件源码、实际读取剪贴板核对复制、深色模式和代码收起。
 - Mermaid 与预览图片正尺寸、缩放、Esc/按钮/背景关闭、焦点还原、路由关闭与滚动锁清理。
 - 全新浏览器上下文阻断非同源网络后，组件、源码高亮、Mermaid 与预览可使用，未发现外联请求。此项不是完全离线安装，也不是物理断网。
 
-提交 `229dc20b43d4f2397fd9c4875a1d88c48b9bbc09` 的 [第二轮 Actions](https://github.com/Sinosaurus/vitepress-theme-sinosaurus/actions/runs/43661533063) 也全部通过：5 项生产浏览器用例（包含浅色、深色、弹窗与窄屏截图流程）及 1 项独立 HMR。HMR 实际修改 Vue 模板和 TS 辅助函数，在不手动刷新页面的情况下核对组件行为和源码面板同步。
+提交 `229dc20b43d4f2397fd9c4875a1d88c48b9bbc09` 的 [第二轮 Actions](https://github.com/Sinosaurus/vitepress-theme-nova/actions/runs/43661533063) 也全部通过：5 项生产浏览器用例（包含浅色、深色、弹窗与窄屏截图流程）及 1 项独立 HMR。HMR 实际修改 Vue 模板和 TS 辅助函数，在不手动刷新页面的情况下核对组件行为和源码面板同步。
 
 ## 环境阻塞 / 尚未验收
 
@@ -49,5 +57,5 @@ npm run check
 npx playwright install chromium
 npm run test:e2e
 npm run test:hmr
-npm pack --workspace @sinosaurus/vitepress-theme
+npm pack --workspace vitepress-theme-nova
 ```
