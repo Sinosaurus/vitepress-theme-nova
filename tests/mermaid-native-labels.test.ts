@@ -9,9 +9,9 @@ let root: string
 beforeEach(() => { root = mkdtempSync(path.join(os.tmpdir(), 'nova-mermaid-')) })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 const directive = '%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%'
-function setup(enabled = false) {
+function setup(enabled?: boolean) {
   const md = new MarkdownIt()
-  themeMarkdown(md, { demoRoot: root, mermaidNativeLabels: enabled })
+  themeMarkdown(md, enabled === undefined ? { demoRoot: root } : { demoRoot: root, mermaidNativeLabels: enabled })
   return md
 }
 function graph(html: string) {
@@ -19,9 +19,9 @@ function graph(html: string) {
 }
 
 describe('opt-in native Mermaid labels', () => {
-  it('leaves default and explicitly disabled graphs byte-for-byte unchanged', () => {
+  it.each([undefined, false])('leaves omitted/disabled (%s) graphs byte-for-byte unchanged', enabled => {
     const source = 'flowchart LR\nA["多行<br/>节点"] --> B\n'
-    expect(graph(setup().render('```mermaid\n' + source + '```'))).toBe(source)
+    expect(graph(setup(enabled).render('```mermaid\n' + source + '```'))).toBe(source)
   })
   it.each(['mermaid', 'mermaid title="流程"'])('supports %s and preserves Unicode source', info => {
     const source = 'flowchart LR\nA["多行<br/>节点"] --> B\n'
