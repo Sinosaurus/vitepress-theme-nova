@@ -15,6 +15,18 @@
 }
 .st-nav-tags { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; min-width: 0; overflow: hidden; }
 .st-nav-tag { display: inline-block; max-width: 110px; padding: 2px 7px; border: 1px solid transparent; border-radius: 5px; font-size: 10px; font-weight: 650; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
+/* VitePress' sidebar title has a fixed width. Only when Nova badges exist,
+   let the site-title text shrink instead of squeezing the badges to zero.
+   Keep the full title in the DOM/accessibility tree; do not rename the site.
+   These selectors intentionally target the default VitePress layout only. */
+.VPNavBar .container > .title:has(.st-nav-tags) { min-width: 0; flex-shrink: 1; }
+.VPNavBarTitle:has(.st-nav-tags) { min-width: 0; max-width: 100%; }
+.VPNavBarTitle > .title:has(.st-nav-tags) { min-width: 0; }
+.VPNavBarTitle > .title:has(.st-nav-tags) > span:not(.st-nav-tags) {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.VPNavBarTitle > .title > .st-nav-tags { flex-shrink: 0; max-width: 55%; }
+.VPNavBarTitle > .title:has(.st-nav-tags) > .logo { flex-shrink: 0; }
 .st-nav-tag--brand { color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
 .st-nav-tag--neutral { color: var(--vp-c-text-2); background: var(--vp-c-bg-soft); border-color: var(--vp-c-divider); }
 .st-nav-tag--warning { color: var(--vp-c-warning-1); background: var(--vp-c-warning-soft); }
@@ -29,6 +41,7 @@
 .iris-preview { height: calc(100vh - 32px); height: calc(100dvh - 32px); }
 @media (max-width: 640px) {
   .st-nav-tags { gap: 4px; margin-left: 7px; max-width: 120px; }
+  .VPNavBarTitle > .title > .st-nav-tags { max-width: min(120px, 55%); }
   .st-nav-tag { max-width: 70px; padding: 1px 5px; font-size: 9px; }
   .st-home-note { margin: 20px 24px 48px; padding: 24px 0; }
 }

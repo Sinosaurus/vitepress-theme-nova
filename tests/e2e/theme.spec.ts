@@ -127,3 +127,30 @@ test('visual evidence for light, dark, narrow and Mermaid modal', async ({ page 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: testInfo.outputPath('mermaid-mobile.png'), fullPage: true })
 })
+
+test('native SVG labels preserve frontmatter, override HTML labels, and work in a narrow modal', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/native-labels')
+  const images = page.locator('.iris-mermaid img')
+  await expect(images).toHaveCount(3)
+  for (const image of await images.all()) {
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  }
+  const svg = await images.nth(1).evaluate(async (img: HTMLImageElement) => fetch(img.src).then(r => r.text()))
+  expect(svg).toContain('保留 YAML 标题')
+  expect(svg).not.toContain('<foreignObject')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await images.first().click()
+  const dialog = page.getByRole('dialog', { name: '图像预览' })
+  await expect(dialog).toBeVisible()
+  const bounds = await dialog.boundingBox()
+  expect(bounds!.width).toBeGreaterThan(200)
+  expect(bounds!.width).toBeLessThanOrEqual(390)
+  expect(bounds!.height).toBeGreaterThan(200)
+  await dialog.getByRole('button', { name: '放大', exact: true }).click()
+  await expect(dialog.locator('output')).toHaveText('125%')
+  await dialog.getByRole('button', { name: '关闭预览' }).click()
+  await expect(dialog).not.toBeVisible()
+  expect(errors).toEqual([])
+})

@@ -31,7 +31,7 @@ npm pack --workspace vitepress-theme-nova
 把生成的 `.tgz` 拷入消费者工程并安装，同时安装精确的 VitePress 与 Vue 版本：
 
 ```sh
-npm install -D ./vitepress-theme-nova-0.1.0.tgz vitepress@2.0.0-alpha.19 vue@3.5.43
+npm install -D ./vitepress-theme-nova-0.1.1.tgz vitepress@2.0.0-alpha.19 vue@3.5.43
 ```
 
 ### 1. 配置构建扩展
@@ -87,3 +87,16 @@ export { default } from 'vitepress-theme-nova'
 - 路径仅使用英文字母、数字、`_`、`-`、`.`、`/`；拒绝 `..`、绝对路径、符号链接越界和缺失文件。
 - `title` / `description` 是简单文本，不允许 `&`、单引号和 `=`。
 - 所有文件都限制在 demoRoot 内。该防护不沙箱化任意 Vue 或 Markdown 脚本，只应构建可信的项目源码。
+
+
+## 含 HTML 换行的 Mermaid 图
+
+预览插件 0.1.2 要求有效 XML，而 Mermaid 11.17.2 的 HTML 标签序列化可能生成 `<br>`，导致图像无效。可在主题 Markdown 配置中显式启用：
+
+```ts
+themeMarkdown(md, { demoRoot, mermaidNativeLabels: true })
+```
+
+此选项默认关闭，不改变既有图表。启用后在 Mermaid 源码末尾追加固定标签配置，保留首部 YAML frontmatter，并覆盖图表自身的 `htmlLabels` / `flowchart.htmlLabels` 设定；strict 安全级别不变。节点文本与换行版式可能变化，需要复核实际图表。无需再编写消费者专用 Markdown hook，也不要重复安装旧 Mermaid fence。
+
+`vueFiles` 是完整源码文件列表，如需同时展示主组件与辅助文件，写 `vueFiles="['Counter.vue', 'helpers.ts']"`，不是只填写额外文件。

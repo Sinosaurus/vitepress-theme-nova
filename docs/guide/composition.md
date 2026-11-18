@@ -4,6 +4,8 @@
 
 `createNovaTheme` 使用 VitePress 的主题继承，保留 base 主题 hooks，并转发 Layout slots。自定义 Layout 需要渲染 `nav-bar-title-after` 插槽，标签才会显示。
 
+base 可以直接提供 `Layout`，也可以通过 `extends` 链继承（例如 `{ extends: DefaultTheme, enhanceApp() {} }`）。Nova 采用距离 base 最近的 Layout，不展开或修改原主题对象，也不重复调用 hooks。缺少 Layout 或循环继承会明确报错。已有 Mermaid fence/组件注册仍需迁移到单一管线，继承支持不代表可以叠加两套 Mermaid 渲染器。
+
 ```ts
 import MyTheme from './MyTheme'
 import { createNovaTheme } from 'vitepress-theme-nova'

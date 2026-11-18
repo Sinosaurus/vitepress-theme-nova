@@ -12,7 +12,7 @@ export default defineConfig<ThemeConfig>({
   cleanUrls: true,
   base: process.env.DOCS_BASE ?? '/',
   vite: themeViteConfig(),
-  markdown: { config(md) { themeMarkdown(md, { demoRoot }) } },
+  markdown: { config(md) { themeMarkdown(md, { demoRoot, mermaidNativeLabels: true }) } },
   themeConfig: {
     logo: '/logo.svg',
     navTags: [{ text: 'v0.1', tone: 'neutral' }, { text: '主题', tone: 'brand' }],
