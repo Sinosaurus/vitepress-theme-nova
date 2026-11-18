@@ -4,6 +4,7 @@ import DefaultTheme from 'vitepress/theme'
 import { withIrisTheme } from 'vitepress-plugin-mermaid-image-preview/theme'
 import type { MermaidThemeConfig } from 'vitepress-plugin-mermaid-image-preview/theme'
 import NavTags from '../components/NavTags.vue'
+import { resolveThemeLayout } from './resolve-layout'
 import 'vitepress-plugin-mermaid-image-preview/style.css'
 import '../styles/theme.css'
 
@@ -19,7 +20,7 @@ export interface ThemeConfig extends DefaultThemeTypes.Config {
 }
 
 export interface ThemeOptions {
-  /** Existing theme with a Layout. Hooks and slots remain intact. */
+  /** Existing theme with an own or inherited Layout. Hooks and slots remain intact. */
   base?: Theme
   /** Ordinary images are opt-in so demo/business images aren't intercepted. */
   imageSelector?: string
@@ -28,13 +29,13 @@ export interface ThemeOptions {
 
 export function createNovaTheme(options: ThemeOptions = {}): Theme {
   const base = options.base ?? DefaultTheme
-  if (!base.Layout) throw new Error('The base theme must provide a Layout component.')
+  const Layout = resolveThemeLayout(base)
   const taggedTheme: Theme = {
     extends: base,
     Layout: defineComponent({
       name: 'NovaLayout',
       setup(_, { attrs, slots }) {
-        return () => h(base.Layout!, attrs, {
+        return () => h(Layout, attrs, {
           ...slots,
           'nav-bar-title-after': () => [slots['nav-bar-title-after']?.(), h(NavTags)],
         })

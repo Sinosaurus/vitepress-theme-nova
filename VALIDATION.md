@@ -1,5 +1,16 @@
 # 验证记录
 
+## 0.1.1 消费者适配收敛（2026-11-18）
+
+- 新增显式 `mermaidNativeLabels` Markdown 选项，默认不改变原有图表；启用后在源码末尾追加固定标签指令，保留 YAML frontmatter，覆盖图表 htmlLabels 配置且不降低 strict 安全级别。原生 SVG 标签可能改变排版，未修补或公开发布上游插件。
+- 支持标准 extends-only 主题的继承 Layout，保留原 hooks/slots；缺失 Layout 和循环继承明确报错。只对有 Nova 标签的默认导航调整长标题布局，不更改消费者站点名称。
+- 本地 `npm ci`、`npm run check` 通过，41 项单元测试及生产构建通过；真实 `0.1.1.tgz` 已打包。独立 Mermaid 11.17.2 解析探针 7 例确认尾部指令优先级、其他配置保留及 strict 不变。
+- 实现提交 `c3786f0f04b32d4de71770127ef784b01c683136` 的 [主题 CI](https://github.com/Sinosaurus/vitepress-theme-nova/actions/runs/44330830802) 通过：当时 40 项单元测试、6 组生产 Chromium 测试、1 组 Vue/TS HMR。包含 YAML frontmatter 与已有 init 的原生标签回归、sequence 图和窄屏弹窗。随后只补“省略选项”单测与验证文档，当前为 41 项单测；以 PR 最新提交的 CI 另行确认最终状态，不把旧提交 CI 直接归给新提交。
+- microservices 消费者安装本次打包产物，SHA-1 `6832d0dd3634514a63168444d0e511350c1504ee`，原 18 篇加 1 篇隔离演示构建成功；提交 `28884f8133e5ba3a515df3a8a9a1b8b4f935e6db` 的 [消费者 CI](https://github.com/Sinosaurus/microservices/actions/runs/44331278411) 6 组生产 Chromium 测试通过。已去掉消费者专用 hook 和缩短站点标题配置，使用本包选项；原 8 图、组件源码/复制/深色、主题 hook 执行一次、1440/960/390px 标签、窄屏弹窗及关闭焦点通过。390px 页面水合后的 5 次宽度采样均为 390，不代表首屏全过程性能或真机测量。
+- 上述消费者来源为 `microservices main 353116d7` 的隔离副本；原 docs 全部 28 个文件 SHA 未改。新包在独立 npm 锁下测试，不等于原 pnpm 全仓、后端或业务验收。
+- 本地 Chromium 仍在 browser launch 前受宿主 socket 权限限制；真实浏览器结果来自以上 Actions。消费者 dev/HMR 另有独立 CI 回归，结果需核对对应运行，不能由生产浏览器通过推断。
+- 这是私有分支候选交付，不是 main 合并、npm 发布或网站部署，不据此宣布 ARM、Chrome 90 或完整离线验收。下面保留 0.1.0 历史证据。
+
 日期：2026-11-15。Linux x64、Node 24.22.1、npm 11.9.0。
 
 ## Nova 命名迁移（2026-11-16）

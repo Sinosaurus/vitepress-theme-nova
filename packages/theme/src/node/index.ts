@@ -7,6 +7,10 @@ import { mermaidPreview } from 'vitepress-plugin-mermaid-image-preview'
 export interface ThemeMarkdownOptions {
   /** Absolute directory containing trusted Vue demos and their displayed sources. */
   demoRoot: string
+  /** Opt in to native SVG labels for Mermaid 11.17.2 / preview 0.1.2 XML compatibility.
+   * Overrides per-diagram htmlLabels settings; may change text layout. Default: false.
+   */
+  mermaidNativeLabels?: boolean
 }
 
 function fail(message: string): never {
@@ -97,6 +101,26 @@ export function themeMarkdown(md: MarkdownIt, options: ThemeMarkdownOptions): vo
   }
   // Install last, preserving the previously installed syntax-highlighting fence.
   mermaidPreview(md)
+  if (options.mermaidNativeLabels) {
+    const renderFence = md.renderer.rules.fence!
+    md.renderer.rules.fence = (tokens, index, rendererOptions, env, renderer) => {
+      const token = tokens[index]!
+      if (token.info.trim().split(/\s+/)[0] !== 'mermaid') {
+        return renderFence(tokens, index, rendererOptions, env, renderer)
+      }
+      // Mermaid extracts directives before parsing the diagram. Append, rather
+      // than prepend, so YAML frontmatter stays at the start. This final fixed
+      // directive overrides only label mode, not securityLevel or other config.
+      // Restore the token so repeated renders never accumulate directives.
+      const source = token.content
+      token.content = `${source}\n%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%\n`
+      try {
+        return renderFence(tokens, index, rendererOptions, env, renderer)
+      } finally {
+        token.content = source
+      }
+    }
+  }
 }
 
 /** Merge this fragment with Vite's mergeConfig; do not overwrite consumer ssr options. */
