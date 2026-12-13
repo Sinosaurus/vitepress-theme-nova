@@ -20,7 +20,7 @@ npm run preview
 - 直接依赖 [Sinosaurus/vitepress-plugin-mermaid-image-preview](https://github.com/Sinosaurus/vitepress-plugin-mermaid-image-preview) `0.1.2`：图表渲染、缩放、拖动、明暗模式与共用预览弹窗，不复制实现。
 - 复用 [vitepress-demo-plugin](https://github.com/zh-lx/vitepress-demo-plugin) `1.8.0`：Vue 实例、多文件源码、代码展开与复制，统一从主题 Node 入口启用。
 - 标题旁 `navTags`：全站配置、页面覆盖、三种色调、移动端截断。纯文本标签，非文章分类筛选器。
-- 可选 `mermaidNativeLabels: true`：把 HTML 换行图的原生 SVG 标签适配收敛到主题，默认关闭，strict 不变；见快速开始。
+- `mermaidNativeLabels: true`：把 HTML 换行图切换为原生 SVG 标签，默认关闭，strict 不变。**图表里用了 `<br/>` 时必须开启**，否则渲染会报「Mermaid 返回的 SVG 无效」，见下文说明。
 - Node/Client 分离入口、主题 hook/slot 组合、示例路径白名单、VitePress 原生 Markdown HMR 依赖登记。
 
 默认普通图片仅对 `.vp-doc img[data-preview]` 开启预览，避免接管组件里的业务图片。
@@ -28,7 +28,7 @@ npm run preview
 ## 目录
 
 ```text
-packages/theme/               可复用主题包（未发布 npm）
+ packages/theme/               可复用主题包（已发布 npm）
   src/node/                   Markdown 接入、源码路径校验
   src/client/                 主题组合、Mermaid 注册
   src/components/NavTags.vue   左上角标签
@@ -40,11 +40,26 @@ packages/theme/               可复用主题包（未发布 npm）
 
 ## 消费者接入
 
+### 安装
+
 ```sh
-npm pack --workspace vitepress-theme-nova
-# 在另一工程安装生成的 tgz
-npm install -D ./vitepress-theme-nova-0.1.1.tgz vitepress@2.0.0-alpha.19 vue@3.5.43
+npm install -D vitepress-theme-nova vitepress@2.0.0-alpha.19 vue@3.5.43
 ```
+
+### 依赖要求
+
+| 依赖 | 版本要求 | 安装方式 |
+| --- | --- | --- |
+| Node.js | `>=22.12.0` | 自备 |
+| `vitepress` | `^2.0.0-0` | **peer，需自行安装** |
+| `vue` | `^3.5.0` | **peer，需自行安装** |
+| `mermaid` | `11.17.2` | 随主题自动安装 |
+| `vitepress-demo-plugin` | `1.8.0` | 随主题自动安装 |
+| `vitepress-plugin-mermaid-image-preview` | `0.1.2` | 随主题自动安装 |
+
+`vitepress` 和 `vue` 是 peerDependencies，不会自动装进你的工程。VitePress 2 仍是 alpha，alpha 与 alpha 之间 API 会变，版本必须与上表一致，混用可能直接构建失败。后三个是主题的运行时依赖，版本已锁定，无需手动添加。
+
+### 配置
 
 `docs/.vitepress/config.mts`：
 
@@ -57,12 +72,35 @@ export default defineConfig({
   vite: themeViteConfig(),
   markdown: {
     config(md) {
-      themeMarkdown(md, { demoRoot: fileURLToPath(new URL('../examples', import.meta.url)) })
+      themeMarkdown(md, {
+        demoRoot: fileURLToPath(new URL('../examples', import.meta.url)),
+        // 图表里用到 <br/> 换行时必须开启，详见下一节
+        mermaidNativeLabels: true,
+      })
     },
   },
   themeConfig: { navTags: ['v0.1', '组件库'] },
 })
 ```
+
+### Mermaid 换行标签（常见故障）
+
+Mermaid 默认用 HTML 标签渲染节点文字，遇到 `<br/>` 时会输出**未闭合的 `<br>`**。预览插件用严格的 XML 解析校验 SVG，一旦解析失败，页面上显示的就是：
+
+> Mermaid 渲染失败：Mermaid 返回的 SVG 无效
+
+开启 `mermaidNativeLabels: true` 后，Mermaid 改用原生 SVG `<text>` 标签，输出始终是合法 XML，图表恢复正常。
+
+```ts
+themeMarkdown(md, { demoRoot, mermaidNativeLabels: true })
+```
+
+需要注意的取舍：
+
+- 只含普通文字的图表两种模式都能渲染，不受影响。
+- 开启后不允许 HTML 富文本标签（`<b>`、`<span style>` 等），富文本会退化成纯文本；需要富文本又需要换行时，请改用 Mermaid 的 `\n` 而不是 `<br/>`。
+- 未开启时若检测到 `<br/>`，主题会在构建期打印一条 `[vitepress-theme-nova]` 警告，而不是让你等到浏览器里才看到失败。
+
 
 `docs/.vitepress/theme/index.ts`：
 
@@ -87,4 +125,4 @@ export { default } from 'vitepress-theme-nova'
 - 上游弹窗使用原生 `<dialog>`，**Chrome 90 不支持**；未承诺兼容老浏览器。
 - **真实 ARM 性能、物理断网、完全离线安装**需分别验收。冷浏览器阻断外网测试已通过。
 - Demo 插件在客户端用 Shiki 高亮，体积尚未优化；无需 CDN，但不是极小首屏方案。
-- 仓库未自动部署网站，未发布 npm 包。私有仓库不隐式公开。
+- 仓库未自动部署网站。npm 包已发布为 [`vitepress-theme-nova`](https://www.npmjs.com/package/vitepress-theme-nova)，发布走 npm 的暂存审批流程，新版本需维护者用 2FA 批准后才对公众可见。
