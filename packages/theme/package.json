@@ -1,6 +1,6 @@
 {
   "name": "vitepress-theme-nova",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Nova, a composable VitePress 2 theme: component demos, Mermaid previews and navigation labels",
   "type": "module",
   "license": "MIT",
