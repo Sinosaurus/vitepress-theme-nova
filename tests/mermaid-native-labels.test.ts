@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import MarkdownIt from 'markdown-it'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { themeMarkdown } from '../packages/theme/src/node/index'
 
 let root: string
@@ -22,6 +22,32 @@ describe('opt-in native Mermaid labels', () => {
   it.each([undefined, false])('leaves omitted/disabled (%s) graphs byte-for-byte unchanged', enabled => {
     const source = 'flowchart LR\nA["多行<br/>节点"] --> B\n'
     expect(graph(setup(enabled).render('```mermaid\n' + source + '```'))).toBe(source)
+  })
+
+  it.each([undefined, false])('warns once at build time when <br/> is used without native labels (%s)', enabled => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const md = setup(enabled)
+      const fence = '```mermaid\nflowchart LR\nA["多行<br/>节点"] --> B\n```'
+      md.render(fence)
+      // The same diagram rendered twice must not repeat the warning.
+      md.render(fence)
+      expect(spy).toHaveBeenCalledTimes(1)
+      expect(String(spy.mock.calls[0]![0])).toContain('mermaidNativeLabels')
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('does not warn when native labels are enabled or no <br/> is present', () => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      setup(true).render('```mermaid\nflowchart LR\nA["多行<br/>节点"] --> B\n```')
+      setup().render('```mermaid\nflowchart LR\nA --> B\n```')
+      expect(spy).not.toHaveBeenCalled()
+    } finally {
+      spy.mockRestore()
+    }
   })
   it.each(['mermaid', 'mermaid title="流程"'])('supports %s and preserves Unicode source', info => {
     const source = 'flowchart LR\nA["多行<br/>节点"] --> B\n'

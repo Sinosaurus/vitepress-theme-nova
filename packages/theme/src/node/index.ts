@@ -101,13 +101,27 @@ export function themeMarkdown(md: MarkdownIt, options: ThemeMarkdownOptions): vo
   }
   // Install last, preserving the previously installed syntax-highlighting fence.
   mermaidPreview(md)
-  if (options.mermaidNativeLabels) {
-    const renderFence = md.renderer.rules.fence!
-    md.renderer.rules.fence = (tokens, index, rendererOptions, env, renderer) => {
-      const token = tokens[index]!
-      if (token.info.trim().split(/\s+/)[0] !== 'mermaid') {
-        return renderFence(tokens, index, rendererOptions, env, renderer)
+  const renderFence = md.renderer.rules.fence!
+  const warnedHtmlBreaks = new Set<string>()
+  md.renderer.rules.fence = (tokens, index, rendererOptions, env, renderer) => {
+    const token = tokens[index]!
+    if (token.info.trim().split(/\s+/)[0] !== 'mermaid') {
+      return renderFence(tokens, index, rendererOptions, env, renderer)
+    }
+    // HTML labels keep their formatting but emit an unclosed <br>, which the
+    // preview plugin's strict XML parse rejects at runtime. Warn at build time
+    // instead of letting consumers debug "Mermaid 返回的 SVG 无效" in the browser.
+    if (!options.mermaidNativeLabels && /<br\s*\/?>/i.test(token.content)) {
+      if (!warnedHtmlBreaks.has(token.content)) {
+        warnedHtmlBreaks.add(token.content)
+        console.warn(
+          '[vitepress-theme-nova] 该 Mermaid 图表使用了 <br/>，但未开启 mermaidNativeLabels。' +
+            '默认的 HTML 标签会输出未闭合的 <br>，导致图表渲染失败（Mermaid 返回的 SVG 无效）。' +
+            '请为 themeMarkdown 传入 { mermaidNativeLabels: true }。',
+        )
       }
+    }
+    if (options.mermaidNativeLabels) {
       // Mermaid extracts directives before parsing the diagram. Append, rather
       // than prepend, so YAML frontmatter stays at the start. This final fixed
       // directive overrides only label mode, not securityLevel or other config.
@@ -120,6 +134,7 @@ export function themeMarkdown(md: MarkdownIt, options: ThemeMarkdownOptions): vo
         token.content = source
       }
     }
+    return renderFence(tokens, index, rendererOptions, env, renderer)
   }
 }
 
