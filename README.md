@@ -118,6 +118,23 @@ export { default } from 'vitepress-theme-nova'
 
 详见 [快速开始](docs/guide/getting-started.md)、[组合已有主题](docs/guide/composition.md)、[导航标签](docs/guide/tags.md)。
 
+## 发布
+
+发布由 [`.github/workflows/publish.yml`](.github/workflows/publish.yml) 完成，使用 npm 的 **trusted publishing（OIDC）**，仓库里不保存任何 npm token。
+
+1. 修改 `packages/theme/package.json` 的 `version`
+2. 提交并推送同名 tag：
+
+   ```sh
+   git commit -am "chore(release): 0.1.4"
+   git tag -a v0.1.4 -m "vitepress-theme-nova v0.1.4"
+   git push origin main --tags
+   ```
+
+3. 工作流校验 tag 与 `packages/theme/package.json` 版本一致，跑完 `npm run check` 后发布，并附带 provenance 证明。
+
+npm 侧需预先在包设置页登记 trusted publisher：仓库 `Sinosaurus/vitepress-theme-nova`、workflow 文件名 `publish.yml`。也可以手动触发工作流并勾选 `dry_run`，只验证构建不发布。
+
 ## 验证与限制
 
 既有 0.1.0 的类型检查、单元测试、生产构建、tgz 独立消费者构建、现代 Chromium 核心 E2E 与 Vue/TS HMR 已通过。0.1.1 收敛改动的验证单独记录，不沿用旧提交的通过结论。见 [VALIDATION.md](VALIDATION.md) 和 [最新 CI](https://github.com/Sinosaurus/vitepress-theme-nova/actions)，不把生产构建等同于交互通过。完整依赖锁定在 `package-lock.json`。

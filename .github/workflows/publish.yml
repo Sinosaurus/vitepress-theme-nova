@@ -1,0 +1,77 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and verify only, do not publish
+        type: boolean
+        default: false
+
+# Trusted publishing: no NPM_TOKEN. npm exchanges this OIDC token for a
+# short-lived publish credential bound to this repository and workflow file.
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Playwright 1.58.2 supports Ubuntu 24.04, not the 26.04 latest image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      # Trusted publishing needs npm >= 11.5.1; upgrade only when behind.
+      - name: Ensure npm supports trusted publishing
+        run: |
+          current="$(npm --version)"
+          required="11.5.1"
+          if [ "$(printf '%s\n%s\n' "$required" "$current" | sort -V | head -n1)" != "$required" ]; then
+            echo "npm $current < $required, upgrading"
+            npm install --global npm@latest
+          fi
+          echo "npm $(npm --version)"
+
+      - run: npm ci
+
+      - name: Check tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./packages/theme/package.json').version")"
+          echo "tag=$tag package=$pkg"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::tag $tag does not match packages/theme/package.json version $pkg"
+            exit 1
+          fi
+
+      - name: Verify (typecheck, unit tests, production build)
+        run: npm run check
+
+      - name: Publish
+        if: ${{ inputs.dry_run != true }}
+        working-directory: packages/theme
+        run: npm publish --provenance --access public
+
+      - name: Publish summary
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          version="$(node -p "require('./packages/theme/package.json').version")"
+          {
+            echo "Published vitepress-theme-nova@${version}"
+            echo
+            echo "- npm: https://www.npmjs.com/package/vitepress-theme-nova/v/${version}"
+            echo "- tag: ${GITHUB_REF_NAME}"
+          } >> "$GITHUB_STEP_SUMMARY"
