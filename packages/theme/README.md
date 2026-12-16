@@ -80,9 +80,9 @@ fullWidth: true
 每个 `<demo>` 右上角自动出现两个按钮：
 
 - **全屏**：使用浏览器原生 Fullscreen API 放大示例，按 Esc 或再次点击退出。
-- **编辑源码**：在弹窗中打开基于 `@vue/repl` 的在线编辑器，可直接修改 Vue SFC（含多文件）并实时预览。编辑器与 Vue 运行时按需从站点自身资源加载，不依赖外部 CDN。
+- **编辑源码**：以占满视口的在线工作区打开基于 `@vue/repl` 的编辑器，可直接修改 Vue SFC（含多文件）并实时预览。编辑器与 Vue 运行时按需从站点自身资源加载，不依赖外部 CDN。
 
-在线调试只存在于浏览器端，不会写回仓库源码。交互式拓扑等示例可以直接用 `<demo vue="TopologyGraph.vue" />` 嵌入，画图工具选型见[画图工具怎么选](https://github.com/Sinosaurus/vitepress-theme-nova/blob/main/docs/guide/diagrams.md)。
+编辑器与示例预览共享同一个全屏状态：在编辑器右上角可切换「全屏 / 退出全屏」，在全屏预览中点击编辑后，关闭编辑器仍停留在放大的示例视图。在线调试只存在于浏览器端，不会写回仓库源码。交互式拓扑等示例可以直接用 `<demo vue="TopologyGraph.vue" />` 嵌入，画图工具选型见[画图工具怎么选](https://github.com/Sinosaurus/vitepress-theme-nova/blob/main/docs/guide/diagrams.md)。
 
 ### 扩展在线调试
 

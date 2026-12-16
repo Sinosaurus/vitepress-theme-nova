@@ -97,27 +97,32 @@
 }
 .nova-demo-shell:fullscreen > .vitepress-demo-plugin__container > .vitepress-demo-plugin-preview { flex: 1; overflow: auto; }
 .nova-demo-editor {
-  width: min(1440px, 96vw); height: min(920px, 92vh); max-width: none; max-height: none;
-  margin: auto; padding: 0; overflow: hidden;
-  border: 1px solid var(--vp-c-divider); border-radius: 12px;
+  /* The editor is the full-screen workspace; its own fullscreen button expands the browser. */
+  position: fixed; inset: 0;
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  box-sizing: border-box; margin: 0; padding: 0; overflow: hidden;
+  border: 0; border-radius: 0;
   background: var(--vp-c-bg); color: var(--vp-c-text-1);
 }
 .nova-demo-editor[open] { display: flex; flex-direction: column; }
 .nova-demo-editor::backdrop { background: rgba(0, 0, 0, .55); }
 .nova-demo-editor__bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 14px; border-bottom: 1px solid var(--vp-c-divider);
+  padding: 10px 16px; border-bottom: 1px solid var(--vp-c-divider);
 }
+.nova-demo-editor__actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .nova-demo-editor__hint { margin-left: 10px; color: var(--vp-c-text-2); font-size: 12px; }
-.nova-demo-editor__close {
+.nova-demo-editor__button {
   padding: 6px 12px; font-size: 13px; cursor: pointer;
   border: 1px solid var(--vp-c-divider); border-radius: 6px;
   background: var(--vp-c-bg-soft); color: var(--vp-c-text-1);
 }
+.nova-demo-editor__button:hover { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
+.nova-demo-editor__button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .nova-demo-editor__body { flex: 1; min-height: 0; display: flex; }
 .nova-demo-editor__body > * { flex: 1; min-width: 0; min-height: 0; height: 100%; }
 .nova-demo-editor__loading { padding: 24px; color: var(--vp-c-text-2); }
 @media (max-width: 768px) {
-  .nova-demo-editor { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
   .nova-demo-shell__toolbar { top: 8px; right: 8px; }
+  .nova-demo-editor__hint { display: none; }
 }

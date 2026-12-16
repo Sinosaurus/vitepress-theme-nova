@@ -111,6 +111,8 @@ onBeforeUnmount(() => {
       v-if="editorOpen && prepared && editEnabled"
       :files="prepared.files"
       :entry="prepared.entry"
+      :fullscreen="fullscreen"
+      @toggle-fullscreen="toggleFullscreen"
       @close="editorOpen = false"
     />
   </div>

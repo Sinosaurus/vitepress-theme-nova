@@ -213,3 +213,27 @@ test('demoEditor extraFiles and previewHeadHTML reach the live editor', async ({
   await dialog.locator('.nova-demo-editor__close').click()
   await expect(dialog).toHaveCount(0)
 })
+
+test('editor is a full-viewport workspace that shares fullscreen with the preview', async ({ page }) => {
+  await page.goto('/components')
+  await page.locator('[aria-label="编辑源码"]').first().click()
+  const dialog = page.locator('.nova-demo-editor')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('.CodeMirror')).toBeVisible()
+
+  const viewport = page.viewportSize()!
+  const box = (await dialog.boundingBox())!
+  expect(Math.abs(box.width - viewport.width)).toBeLessThanOrEqual(1)
+  expect(Math.abs(box.height - viewport.height)).toBeLessThanOrEqual(1)
+
+  await dialog.getByRole('button', { name: '全屏', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('nova-demo-shell') ?? false)).toBe(true)
+  await expect(dialog.getByRole('button', { name: '退出全屏', exact: true })).toBeVisible()
+
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  // Closing the editor returns to the enlarged preview instead of leaving fullscreen.
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('nova-demo-shell') ?? false)).toBe(true)
+  await page.locator('[aria-label="退出全屏"]').first().click()
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
+})

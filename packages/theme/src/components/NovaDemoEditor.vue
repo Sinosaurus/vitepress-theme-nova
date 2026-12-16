@@ -11,9 +11,10 @@ import { mergeDemoImportMap, NOVA_DEMO_EDITOR_KEY } from '../client/demo-editor'
 const props = defineProps<{
   files: Record<string, string>
   entry: string
+  fullscreen?: boolean
 }>()
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; 'toggle-fullscreen': [] }>()
 
 const { isDark } = useData()
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -58,7 +59,12 @@ onMounted(async () => {
         <strong>在线调试</strong>
         <span class="nova-demo-editor__hint">修改源码，右侧实时预览</span>
       </div>
-      <button type="button" class="nova-demo-editor__close" @click="close">关闭</button>
+      <div class="nova-demo-editor__actions">
+        <button type="button" class="nova-demo-editor__button" @click="emit('toggle-fullscreen')">
+          {{ fullscreen ? '退出全屏' : '全屏' }}
+        </button>
+        <button type="button" class="nova-demo-editor__button nova-demo-editor__close" @click="close">关闭</button>
+      </div>
     </header>
     <div class="nova-demo-editor__body">
       <p v-if="failed" class="nova-demo-editor__loading">编辑器加载失败，请刷新页面重试。</p>
