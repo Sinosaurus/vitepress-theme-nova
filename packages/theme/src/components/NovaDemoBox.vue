@@ -50,7 +50,8 @@ async function toggleFullscreen() {
 }
 
 async function openEditor() {
-  if (fullscreenElement()) await document.exitFullscreen?.().catch(() => {})
+  // Keep fullscreen active: the editor dialog lives inside the fullscreen
+  // element and returns to the enlarged demo when it closes.
   editorOpen.value = true
 }
 

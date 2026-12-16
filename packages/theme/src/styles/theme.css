@@ -68,18 +68,28 @@
 
 /* Demo shell: toolbar (fullscreen / edit), native fullscreen and the editor dialog. */
 .nova-demo-shell { position: relative; }
-.nova-demo-shell__toolbar { position: absolute; top: 12px; right: 12px; z-index: 5; display: flex; gap: 4px; }
+.nova-demo-shell__toolbar {
+  position: absolute; top: 12px; right: 12px; z-index: 5;
+  display: inline-flex; align-items: center;
+  padding: 2px; border: 1px solid var(--vp-c-divider); border-radius: 8px;
+  background: var(--vp-c-bg-alt); box-shadow: var(--vp-shadow-1);
+  opacity: .76; transition: opacity .2s;
+}
+.nova-demo-shell:hover .nova-demo-shell__toolbar,
+.nova-demo-shell__toolbar:focus-within { opacity: 1; }
 .nova-demo-shell__button {
+  position: relative;
   display: inline-flex; align-items: center; justify-content: center;
   width: 30px; height: 30px; padding: 0;
-  border: 1px solid var(--vp-c-divider); border-radius: 6px;
-  background: var(--vp-c-bg-alt); color: var(--vp-c-text-2);
-  cursor: pointer; opacity: .72;
-  transition: opacity .2s, color .2s, border-color .2s;
+  border: 0; border-radius: 6px;
+  background: transparent; color: var(--vp-c-text-2);
+  cursor: pointer; transition: color .2s, background-color .2s;
 }
-.nova-demo-shell:hover .nova-demo-shell__button,
-.nova-demo-shell__button:focus-visible { opacity: 1; }
-.nova-demo-shell__button:hover { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
+.nova-demo-shell__button + .nova-demo-shell__button::before {
+  content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px;
+  background: var(--vp-c-divider);
+}
+.nova-demo-shell__button:hover { color: var(--vp-c-brand-1); background: var(--vp-c-bg-soft); }
 .nova-demo-shell__button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .nova-demo-shell:fullscreen { display: flex; flex-direction: column; overflow: auto; background: var(--vp-c-bg); }
 .nova-demo-shell:fullscreen > .vitepress-demo-plugin__container {

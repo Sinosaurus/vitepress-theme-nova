@@ -170,17 +170,21 @@ test('full-width layout, responsive overflow and demo fullscreen/live-edit contr
 
   await page.goto('/components')
   await expect(page.locator('[aria-label="全屏查看"]')).toHaveCount(2)
+  await expect(page.locator('.nova-demo-shell__toolbar').first().locator('button')).toHaveCount(2)
   await page.locator('[aria-label="全屏查看"]').first().click()
   await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('nova-demo-shell') ?? false)).toBe(true)
-  await page.locator('[aria-label="退出全屏"]').first().click()
-  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
 
+  // Editing stays inside fullscreen; closing the editor returns to the enlarged demo.
   await page.locator('[aria-label="编辑源码"]').first().click()
   const dialog = page.locator('.nova-demo-editor')
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('.CodeMirror')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
   await dialog.locator('.nova-demo-editor__close').click()
   await expect(dialog).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('nova-demo-shell') ?? false)).toBe(true)
+  await page.locator('[aria-label="退出全屏"]').first().click()
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/full-width')
