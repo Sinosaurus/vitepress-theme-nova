@@ -19,6 +19,33 @@ export default createNovaTheme({
 
 默认 Mermaid 配色随明暗主题变化。显式设置 `mermaid.theme` 后会固定该主题，这是上游插件的行为。
 
+## 扩展在线调试
+
+示例的在线编辑器默认只带 Vue 的运行时。如果示例引用了业务组件库或公共辅助文件，可以通过 `demoEditor` 扩展，不需要覆写主题组件：
+
+```ts
+import { withBase } from 'vitepress'
+import { createNovaTheme } from 'vitepress-theme-nova'
+import sharedHelper from '../demos/_shared-helper.ts?raw'
+
+export default createNovaTheme({
+  demoEditor: {
+    importMap: () => ({
+      '@acme/ui': `${window.location.origin}${withBase('/repl-libs/acme-ui.js')}`,
+    }),
+    extraFiles: { '_shared-helper.ts': sharedHelper },
+    previewHeadHTML: '<style>:root { --acme-demo-accent: #187f64; }</style>',
+  },
+})
+```
+
+- `importMap`：对象或函数，追加到 `@vue/repl` 的预览 importMap；同名键覆盖内置条目。函数在浏览器端调用，适合拼接同源静态资源地址。
+- `extraFiles`：所有示例共享的源码文件。只注入被示例直接或间接引用的文件；示例自带的同名文件优先。
+- `previewHeadHTML`：注入预览 iframe 的 `<head>`，用于带上主题 CSS 变量。
+- `enabled: false`：隐藏「编辑源码」按钮（全屏仍可用）。
+
+业务组件库可以把浏览器 ESM 产物提前构建到站点 `public/` 下（例如 `repl-libs/`），再用 `importMap` 映射包名，用 `extraFiles` 注入共享 helper。
+
 ## 保留既有 Vite 配置
 
 不要用主题配置覆盖已有的 `vite` 对象，应合并：
@@ -44,4 +71,4 @@ const vite = mergeConfig(existingViteConfig, themeViteConfig())
 
 可使用 `DOCS_BASE=/your-repo/ npm run build` 生成子路径部署产物。部署前请核对本地图片路径与站点 base。仓库中的 CI 只测试、构建和保存失败报告，不会自动发布网站。
 
-本项目没有发布 npm 包，也没有默认启用 GitHub Pages；仓库地址与运行中网站地址是不同交付物。
+主题包已发布到 npm（`vitepress-theme-nova`），仓库没有默认启用 GitHub Pages；仓库地址与运行中网站地址是不同交付物。

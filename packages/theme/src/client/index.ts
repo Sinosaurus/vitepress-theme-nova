@@ -8,6 +8,8 @@ import NavTags from '../components/NavTags.vue'
 import NovaDemoBox from '../components/NovaDemoBox.vue'
 import { resolveThemeLayout } from './resolve-layout'
 import { resolveFullWidth } from './full-width'
+import { NOVA_DEMO_EDITOR_KEY } from './demo-editor'
+import type { DemoEditorOptions } from './demo-editor'
 import 'vitepress-plugin-mermaid-image-preview/style.css'
 import '../styles/theme.css'
 
@@ -30,6 +32,8 @@ export interface ThemeOptions {
   /** Ordinary images are opt-in so demo/business images aren't intercepted. */
   imageSelector?: string
   mermaid?: MermaidThemeConfig
+  /** Extend the built-in live demo editor (import map, shared helper files, preview head HTML). */
+  demoEditor?: DemoEditorOptions
 }
 
 export function createNovaTheme(options: ThemeOptions = {}): Theme {
@@ -41,6 +45,7 @@ export function createNovaTheme(options: ThemeOptions = {}): Theme {
       // Markdown rewrites <vitepress-demo-box> to this wrapper, which adds the
       // fullscreen and live-editing controls on top of the upstream demo UI.
       app.component('NovaDemoBox', NovaDemoBox)
+      app.provide(NOVA_DEMO_EDITOR_KEY, options.demoEditor ?? {})
     },
     Layout: defineComponent({
       name: 'NovaLayout',
@@ -68,4 +73,5 @@ export function createNovaTheme(options: ThemeOptions = {}): Theme {
 }
 
 export { NavTags }
+export type { DemoEditorOptions }
 export default createNovaTheme()

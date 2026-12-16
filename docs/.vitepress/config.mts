@@ -4,6 +4,8 @@ import type { ThemeConfig } from 'vitepress-theme-nova'
 import { themeMarkdown, themeViteConfig } from 'vitepress-theme-nova/node'
 
 const demoRoot = fileURLToPath(new URL('../examples', import.meta.url))
+// The same ESM file is served statically for the live editor (see theme/index.ts).
+const replDemoLib = fileURLToPath(new URL('../public/repl-libs/demo-lib.js', import.meta.url))
 
 export default defineConfig<ThemeConfig>({
   title: 'Nova',
@@ -11,7 +13,10 @@ export default defineConfig<ThemeConfig>({
   lang: 'zh-CN',
   cleanUrls: true,
   base: process.env.DOCS_BASE ?? '/',
-  vite: themeViteConfig(),
+  vite: {
+    ...themeViteConfig(),
+    resolve: { alias: { '@nova-demo/lib': replDemoLib } },
+  },
   markdown: { config(md) { themeMarkdown(md, { demoRoot, mermaidNativeLabels: true }) } },
   themeConfig: {
     logo: '/logo.svg',
@@ -26,7 +31,7 @@ export default defineConfig<ThemeConfig>({
         { text: '快速开始', link: '/guide/getting-started' },
         { text: '左上角标签', link: '/guide/tags' },
         { text: '全宽布局与响应式', link: '/full-width' },
-        { text: '动态拓扑图选型', link: '/guide/topology' },
+        { text: '画图工具选型', link: '/guide/diagrams' },
         { text: '接入与扩展', link: '/guide/composition' },
       ] },
       { text: '交互实验室', items: [

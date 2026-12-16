@@ -82,7 +82,34 @@ fullWidth: true
 - **全屏**：使用浏览器原生 Fullscreen API 放大示例，按 Esc 或再次点击退出。
 - **编辑源码**：在弹窗中打开基于 `@vue/repl` 的在线编辑器，可直接修改 Vue SFC（含多文件）并实时预览。编辑器与 Vue 运行时按需从站点自身资源加载，不依赖外部 CDN。
 
-在线调试只存在于浏览器端，不会写回仓库源码。动态拓扑图等交互示例可以直接用 `<demo vue="TopologyGraph.vue" />` 嵌入，详情见[动态拓扑图选型](https://github.com/Sinosaurus/vitepress-theme-nova/blob/main/docs/guide/topology.md)。
+在线调试只存在于浏览器端，不会写回仓库源码。交互式拓扑等示例可以直接用 `<demo vue="TopologyGraph.vue" />` 嵌入，画图工具选型见[画图工具怎么选](https://github.com/Sinosaurus/vitepress-theme-nova/blob/main/docs/guide/diagrams.md)。
+
+### 扩展在线调试
+
+通过 `createNovaTheme({ demoEditor })` 可以让在线编辑器认识业务组件库的浏览器 ESM、共享辅助文件和预览样式，无需覆写主题组件：
+
+```ts
+import { withBase } from 'vitepress'
+import { createNovaTheme } from 'vitepress-theme-nova'
+import sharedHelper from '../demos/_shared-helper.ts?raw'
+
+export default createNovaTheme({
+  demoEditor: {
+    importMap: () => ({
+      '@acme/ui': `${window.location.origin}${withBase('/repl-libs/acme-ui.js')}`,
+    }),
+    extraFiles: { '_shared-helper.ts': sharedHelper },
+    previewHeadHTML: '<style>:root { --acme-demo-accent: #187f64; }</style>',
+  },
+})
+```
+
+| 选项 | 说明 |
+| --- | --- |
+| `demoEditor.enabled` | 是否显示「编辑源码」按钮，默认 `true` |
+| `demoEditor.importMap` | 追加到 `@vue/repl` 预览 importMap 的条目；同名键覆盖内置条目。可传对象或函数，函数在浏览器端调用，便于用 `window.location.origin` / `withBase` 拼同源地址 |
+| `demoEditor.extraFiles` | 共享源码文件，如 `{ '_shared-helper.ts': rawCode }`。只注入被示例直接或间接引用的文件；示例自带同名文件优先。键是相对 `demoRoot` 的路径 |
+| `demoEditor.previewHeadHTML` | 注入预览 iframe `<head>` 的 HTML，可用于注入主题 CSS 变量 |
 
 ## Mermaid 换行标签（常见故障）
 

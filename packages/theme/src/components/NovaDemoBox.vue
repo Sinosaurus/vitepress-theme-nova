@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
 import { VitepressDemoBox } from 'vitepress-demo-plugin/client'
 import { decodeDemoFiles, prepareDemoFiles } from '../client/demo-files'
+import { NOVA_DEMO_EDITOR_KEY } from '../client/demo-editor'
 
 defineOptions({ inheritAttrs: false })
 
@@ -12,15 +13,17 @@ const innerAttrs = computed(() => {
   const { 'nova-entry': _entry, ...rest } = attrs
   return rest as any
 })
+const demoEditor = inject(NOVA_DEMO_EDITOR_KEY, {})
+const editEnabled = computed(() => demoEditor.enabled !== false)
 // Multi-file demos arrive through `files`. Single-file demos only carry the
 // raw source in `vueCode`; pair it with the entry path Nova appended.
 const prepared = computed(() => {
-  const decoded = decodeDemoFiles(attrs.files)
+  const decoded = decodeDemoFiles(attrs.files, demoEditor.extraFiles)
   if (decoded) return decoded
   const entry = attrs['nova-entry'] ?? attrs.novaEntry
   const code = attrs.vueCode
   if (typeof entry !== 'string' || !entry || typeof code !== 'string' || !code) return null
-  return prepareDemoFiles({ [entry]: { filename: entry, code, entry: true } })
+  return prepareDemoFiles({ [entry]: { filename: entry, code, entry: true } }, demoEditor.extraFiles)
 })
 
 const shell = ref<HTMLElement | null>(null)
@@ -85,7 +88,7 @@ onBeforeUnmount(() => {
         </svg>
       </button>
       <button
-        v-if="prepared"
+        v-if="prepared && editEnabled"
         type="button"
         class="nova-demo-shell__button"
         aria-label="编辑源码"
@@ -105,7 +108,7 @@ onBeforeUnmount(() => {
     </VitepressDemoBox>
     <component
       :is="Editor"
-      v-if="editorOpen && prepared"
+      v-if="editorOpen && prepared && editEnabled"
       :files="prepared.files"
       :entry="prepared.entry"
       @close="editorOpen = false"

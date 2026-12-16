@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, inject, onMounted, ref } from 'vue'
 import { Repl, useStore, useVueImportMap } from '@vue/repl'
 import CodeMirror from '@vue/repl/codemirror-editor'
 // Vite fingerprints this file as an asset; the REPL iframe imports it instead of a CDN.
 import vueRuntimeUrl from 'vue/dist/vue.runtime.esm-browser.prod.js?url'
 import esModuleShimsUrl from 'es-module-shims/wasm?url'
 import { useData } from 'vitepress'
+import { mergeDemoImportMap, NOVA_DEMO_EDITOR_KEY } from '../client/demo-editor'
 
 const props = defineProps<{
   files: Record<string, string>
@@ -18,17 +19,22 @@ const { isDark } = useData()
 const dialog = ref<HTMLDialogElement | null>(null)
 const ready = ref(false)
 const failed = ref(false)
+const demoEditor = inject(NOVA_DEMO_EDITOR_KEY, {})
 
-const { importMap, vueVersion } = useVueImportMap({
+const { importMap: builtinImportMap, vueVersion } = useVueImportMap({
   runtimeProd: vueRuntimeUrl,
   runtimeDev: vueRuntimeUrl,
 })
+const importMap = computed(() => mergeDemoImportMap(builtinImportMap.value, demoEditor.importMap))
 const store = useStore({
   builtinImportMap: importMap,
   vueVersion,
   // Keep the preview iframe self-hosted rather than fetching the shim from a CDN.
   resourceLinks: ref({ esModuleShims: esModuleShimsUrl }),
 })
+const previewOptions = computed(() => (
+  demoEditor.previewHeadHTML === undefined ? undefined : { headHTML: demoEditor.previewHeadHTML }
+))
 
 function close() {
   dialog.value?.close()
@@ -65,6 +71,7 @@ onMounted(async () => {
         :preview-theme="true"
         :show-compile-output="false"
         :show-ssr-output="false"
+        :preview-options="previewOptions"
         layout="horizontal"
       />
     </div>

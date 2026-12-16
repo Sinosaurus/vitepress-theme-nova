@@ -65,4 +65,57 @@ describe('demo sources for the live editor', () => {
     expect(prepared?.entry).toBe('src/Counter.vue')
     expect(prepared?.files['src/Counter.vue']).toBe('<template><div /></template>')
   })
+
+  it('injects only shared helper files referenced by the demo, including transitive imports', () => {
+    const prepared = prepareDemoFiles({
+      'App.vue': {
+        filename: 'App.vue',
+        entry: true,
+        code: [
+          "import { theme } from './_theme-helper'",
+          "import { doc } from './_doc-helper'",
+        ].join('\n'),
+      },
+    }, {
+      '_theme-helper.ts': "import { shared } from './_shared'\nexport const theme = shared",
+      '_shared.ts': 'export const shared = 1',
+      '_doc-helper.ts': 'export const doc = 2',
+      '_unused.ts': 'export const unused = 3',
+    })
+    expect(Object.keys(prepared!.files).sort()).toEqual([
+      'src/App.vue',
+      'src/_doc-helper.ts',
+      'src/_shared.ts',
+      'src/_theme-helper.ts',
+    ])
+    expect(prepared!.files['src/App.vue']).toContain("from './_theme-helper.ts'")
+    expect(prepared!.files['src/_theme-helper.ts']).toContain("from './_shared.ts'")
+  })
+
+  it('lets demo-owned files win over a shared file with the same path', () => {
+    const prepared = prepareDemoFiles({
+      'App.vue': { filename: 'App.vue', entry: true, code: "import './h'" },
+      'h.ts': { filename: 'h.ts', code: 'export const fromDemo = 1' },
+    }, { 'h.ts': 'export const fromExtras = 1' })
+    expect(prepared!.files['src/h.ts']).toBe('export const fromDemo = 1')
+    expect(prepared!.files['src/App.vue']).toContain("import './h.ts'")
+  })
+
+  it('resolves shared helpers referenced from nested demo files', () => {
+    const prepared = prepareDemoFiles({
+      'App.vue': { filename: 'App.vue', entry: true, code: "import Child from './components/Child'" },
+      'components/Child.vue': { filename: 'components/Child.vue', code: "import { helper } from '../_helper'" },
+    }, { '_helper.ts': 'export const helper = 1' })
+    expect(prepared!.files['src/components/Child.vue']).toContain("from '../_helper.ts'")
+    expect(prepared!.files['src/_helper.ts']).toBe('export const helper = 1')
+  })
+
+  it('accepts shared files when decoding the encoded demo payload', () => {
+    const payload = encodeURIComponent(JSON.stringify({
+      vue: { 'Counter.vue': { filename: 'Counter.vue', code: "import './_helper'", entry: true } },
+    }))
+    const prepared = decodeDemoFiles(payload, { '_helper.ts': 'export const value = 1' })
+    expect(prepared!.files['src/Counter.vue']).toContain("import './_helper.ts'")
+    expect(prepared!.files['src/_helper.ts']).toBe('export const value = 1')
+  })
 })

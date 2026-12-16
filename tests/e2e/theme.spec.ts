@@ -66,6 +66,8 @@ test('Mermaid has positive image sizes and modal zoom, close, focus, route clean
   await expect(dialog.locator('output')).toHaveText('100%')
   await page.keyboard.press('Escape')
   await expect(dialog).not.toBeVisible()
+  // Let the dialog's async close event release the scroll lock before reopening.
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).not.toBe('hidden')
   await expect(trigger).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(dialog).toBeVisible()
@@ -82,7 +84,7 @@ test('Mermaid has positive image sizes and modal zoom, close, focus, route clean
   // Back to the preceding page while the modal is open, as in browser navigation.
   await page.goBack()
   await expect(page.locator('dialog[open]')).toHaveCount(0)
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).not.toBe('hidden')
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).not.toBe('hidden')
 })
 
 test('cold browser with all off-origin requests denied renders demos and diagrams', async ({ browser, baseURL }) => {
@@ -169,7 +171,7 @@ test('full-width layout, responsive overflow and demo fullscreen/live-edit contr
   expect(full.aside).toBe('none')
 
   await page.goto('/components')
-  await expect(page.locator('[aria-label="全屏查看"]')).toHaveCount(2)
+  await expect(page.locator('[aria-label="全屏查看"]')).toHaveCount(3)
   await expect(page.locator('.nova-demo-shell__toolbar').first().locator('button')).toHaveCount(2)
   await page.locator('[aria-label="全屏查看"]').first().click()
   await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('nova-demo-shell') ?? false)).toBe(true)
@@ -189,4 +191,25 @@ test('full-width layout, responsive overflow and demo fullscreen/live-edit contr
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/full-width')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('demoEditor extraFiles and previewHeadHTML reach the live editor', async ({ page }) => {
+  await page.goto('/components')
+  const editButtons = page.locator('[aria-label="编辑源码"]')
+  await expect(editButtons).toHaveCount(3)
+  await editButtons.nth(2).click()
+
+  const dialog = page.locator('.nova-demo-editor')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('.CodeMirror')).toBeVisible()
+  await expect(dialog.locator('.vue-repl').getByText('_shared-helper.ts', { exact: true })).toBeVisible()
+
+  const preview = page.frameLocator('.nova-demo-editor iframe')
+  await expect(preview.getByTestId('shared-helper-label')).toHaveText('共享辅助文件已注入在线编辑器')
+  await expect(preview.getByTestId('shared-lib-label')).toHaveText('来自 importMap 的示例模块')
+  await expect.poll(() => preview.locator('.shared-helper-demo__dot').evaluate(el => getComputedStyle(el).backgroundColor))
+    .toBe('rgb(24, 127, 100)')
+
+  await dialog.locator('.nova-demo-editor__close').click()
+  await expect(dialog).toHaveCount(0)
 })

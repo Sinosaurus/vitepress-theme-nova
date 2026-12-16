@@ -42,3 +42,11 @@ flowchart LR
   B --> C[阅读源码]
   C --> D[复制与复用]
 ```
+
+## 共享辅助文件
+
+示例可以引用未列入 `vueFiles` 的公共工具文件。在线调试时，主题会按 `demoEditor.extraFiles` 把被引用的文件注入预览虚拟文件系统，并补全相对导入的扩展名。
+
+<demo vue="SharedHelper.vue" title="共享辅助文件" />
+
+这里的 `_shared-helper.ts` 没有写在 `vueFiles` 中，而是由 `docs/.vitepress/theme/index.ts` 的 `demoEditor.extraFiles` 提供。

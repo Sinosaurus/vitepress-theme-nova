@@ -70,8 +70,53 @@ function rewriteImports(file: string, code: string, names: Set<string>): string 
   }), code)
 }
 
+const IMPORT_PATTERNS = [
+  /\bfrom\s*(['"])(\.\.?\/[^'"]+)\1/g,
+  /\bimport\s*\(\s*(['"])(\.\.?\/[^'"]+)\1/g,
+  /\bimport\s+(['"])(\.\.?\/[^'"]+)\1/g,
+]
+
+function relativeSpecifiers(code: string): string[] {
+  const specifiers: string[] = []
+  for (const pattern of IMPORT_PATTERNS) {
+    for (const match of code.matchAll(pattern)) {
+      const specifier = match[2]
+      if (specifier) specifiers.push(specifier)
+    }
+  }
+  return specifiers
+}
+
+/**
+ * Pick only the shared files reachable from the demo through relative imports.
+ * Demo-owned files always win over a shared file with the same path.
+ */
+function referencedExtras(raw: Record<string, string>, extras: Record<string, string>): Record<string, string> {
+  const pool = new Set([...Object.keys(raw), ...Object.keys(extras)])
+  const referenced: Record<string, string> = {}
+  const queue: Array<[string, string]> = Object.entries(raw)
+  const scanned = new Set<string>()
+  while (queue.length) {
+    const [name, code] = queue.shift()!
+    if (scanned.has(name)) continue
+    scanned.add(name)
+    for (const specifier of relativeSpecifiers(code)) {
+      const resolved = resolveRelative(name, specifier, pool)
+      if (!resolved || resolved in raw || resolved in referenced) continue
+      const extra = extras[resolved]
+      if (extra === undefined) continue
+      referenced[resolved] = extra
+      queue.push([resolved, extra])
+    }
+  }
+  return referenced
+}
+
 /** Returns null when the demo carries no Vue sources (nothing to edit). */
-export function prepareDemoFiles(records: Record<string, DemoSourceRecord> | undefined): PreparedDemoFiles | null {
+export function prepareDemoFiles(
+  records: Record<string, DemoSourceRecord> | undefined,
+  extraFiles?: Record<string, string>,
+): PreparedDemoFiles | null {
   if (!records || typeof records !== 'object') return null
   const raw: Record<string, string> = {}
   let entry = ''
@@ -82,20 +127,32 @@ export function prepareDemoFiles(records: Record<string, DemoSourceRecord> | und
     raw[name] = record.code
     if (record.entry === true) entry = name
   }
+  const demoNames = Object.keys(raw)
+  if (!demoNames.length) return null
+  if (!entry || !raw[entry]) entry = demoNames.find(name => name.endsWith('.vue')) ?? demoNames[0]!
+
+  const extras: Record<string, string> = {}
+  if (extraFiles && typeof extraFiles === 'object') {
+    for (const [key, code] of Object.entries(extraFiles)) {
+      if (typeof code !== 'string') continue
+      const name = normalizeSegments(key)
+      if (name && !(name in raw)) extras[name] = code
+    }
+  }
+  Object.assign(raw, referencedExtras(raw, extras))
+
   const names = Object.keys(raw)
-  if (!names.length) return null
-  if (!entry || !raw[entry]) entry = names.find(name => name.endsWith('.vue')) ?? names[0]!
   const files: Record<string, string> = {}
   for (const name of names) files[`src/${name}`] = rewriteImports(name, raw[name]!, new Set(names))
   return { files, entry: `src/${entry}` }
 }
 
 /** Decode the percent-encoded JSON that vitepress-demo-plugin writes into `files`. */
-export function decodeDemoFiles(encoded: unknown): PreparedDemoFiles | null {
+export function decodeDemoFiles(encoded: unknown, extraFiles?: Record<string, string>): PreparedDemoFiles | null {
   if (typeof encoded !== 'string' || !encoded) return null
   try {
     const parsed = JSON.parse(decodeURIComponent(encoded)) as { vue?: Record<string, DemoSourceRecord> }
-    return prepareDemoFiles(parsed.vue)
+    return prepareDemoFiles(parsed.vue, extraFiles)
   } catch {
     return null
   }
