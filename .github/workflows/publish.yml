@@ -63,7 +63,11 @@ jobs:
       - name: Publish
         if: ${{ inputs.dry_run != true }}
         working-directory: packages/theme
-        run: npm publish --provenance --access public
+        # Trusted publishing works from a private source repository, but npm
+        # cannot attach provenance attestations while the repo stays private.
+        # Omit --provenance so publishing still succeeds; npm adds provenance
+        # automatically once the repository is public.
+        run: npm publish --access public
 
       - name: Publish summary
         if: ${{ inputs.dry_run != true }}
