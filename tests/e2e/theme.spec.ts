@@ -165,10 +165,15 @@ test('full-width layout, responsive overflow and demo fullscreen/live-edit contr
   const full = await page.evaluate(() => {
     const content = document.querySelector('.VPDoc .content-container')!.getBoundingClientRect().width
     const aside = document.querySelector('.VPDoc .aside')
-    return { content, aside: aside ? getComputedStyle(aside).display : 'none' }
+    return {
+      content,
+      aside: aside ? getComputedStyle(aside).display : 'none',
+      outlineLinks: document.querySelectorAll('.VPDoc .aside a').length,
+    }
   })
-  expect(full.content).toBeGreaterThan(900)
-  expect(full.aside).toBe('none')
+  expect(full.content).toBeGreaterThan(800)
+  expect(full.aside).not.toBe('none')
+  expect(full.outlineLinks).toBeGreaterThan(0)
 
   await page.goto('/components')
   await expect(page.locator('[aria-label="全屏查看"]')).toHaveCount(3)

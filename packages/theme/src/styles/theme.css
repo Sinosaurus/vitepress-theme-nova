@@ -46,8 +46,7 @@
 .nova-full .VPDoc .content,
 .nova-full .VPDoc:not(.has-sidebar) .content,
 .nova-full .VPDoc.has-aside .content-container { max-width: none; }
-/* The outline would take a fixed 256px; full width is about the article and demos. */
-.nova-full .VPDoc .aside { display: none; }
+/* Keep the outline (aside) visible; VitePress still hides it below 1280px. */
 .nova-full .VPDoc .container { justify-content: flex-start; }
 /* dvh is unsupported in older engines: the vh value remains a safe CSS fallback.
    This does not polyfill <dialog>, which still requires a modern browser. */
