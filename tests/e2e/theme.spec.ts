@@ -85,17 +85,19 @@ test('Mermaid has positive image sizes and modal zoom, close, focus, route clean
   expect(await page.evaluate(() => document.documentElement.style.overflow)).not.toBe('hidden')
 })
 
-test('cold browser with all off-origin requests denied renders demos and diagrams', async ({ browser }) => {
-  const context = await browser.newContext()
+test('cold browser with all off-origin requests denied renders demos and diagrams', async ({ browser, baseURL }) => {
+  const base = baseURL ?? 'http://127.0.0.1:4173'
+  const origin = new URL(base).origin
+  const context = await browser.newContext({ baseURL: base })
   const page = await context.newPage()
   const external: string[] = []
   await context.route('**/*', async route => {
     const url = new URL(route.request().url())
-    if (url.protocol === 'http:' && url.host === '127.0.0.1:4173') await route.continue()
+    if (url.protocol === 'http:' && url.origin === origin) await route.continue()
     else if (['data:', 'blob:'].includes(url.protocol)) await route.continue()
     else { external.push(url.href); await route.abort() }
   })
-  await page.goto('http://127.0.0.1:4173/components')
+  await page.goto('/components')
   await page.getByRole('button', { name: '增加计数' }).click()
   await expect(page.getByTestId('counter-value')).toHaveText('1')
   const demo = await openSources(page)
@@ -153,4 +155,34 @@ test('native SVG labels preserve frontmatter, override HTML labels, and work in 
   await dialog.getByRole('button', { name: '关闭预览' }).click()
   await expect(dialog).not.toBeVisible()
   expect(errors).toEqual([])
+})
+
+test('full-width layout, responsive overflow and demo fullscreen/live-edit controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 })
+  await page.goto('/full-width')
+  const full = await page.evaluate(() => {
+    const content = document.querySelector('.VPDoc .content-container')!.getBoundingClientRect().width
+    const aside = document.querySelector('.VPDoc .aside')
+    return { content, aside: aside ? getComputedStyle(aside).display : 'none' }
+  })
+  expect(full.content).toBeGreaterThan(900)
+  expect(full.aside).toBe('none')
+
+  await page.goto('/components')
+  await expect(page.locator('[aria-label="全屏查看"]')).toHaveCount(2)
+  await page.locator('[aria-label="全屏查看"]').first().click()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('nova-demo-shell') ?? false)).toBe(true)
+  await page.locator('[aria-label="退出全屏"]').first().click()
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
+
+  await page.locator('[aria-label="编辑源码"]').first().click()
+  const dialog = page.locator('.nova-demo-editor')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('.CodeMirror')).toBeVisible()
+  await dialog.locator('.nova-demo-editor__close').click()
+  await expect(dialog).toHaveCount(0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/full-width')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })

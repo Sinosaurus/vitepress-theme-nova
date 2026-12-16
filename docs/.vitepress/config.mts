@@ -25,6 +25,8 @@ export default defineConfig<ThemeConfig>({
       { text: '主题指南', items: [
         { text: '快速开始', link: '/guide/getting-started' },
         { text: '左上角标签', link: '/guide/tags' },
+        { text: '全宽布局与响应式', link: '/full-width' },
+        { text: '动态拓扑图选型', link: '/guide/topology' },
         { text: '接入与扩展', link: '/guide/composition' },
       ] },
       { text: '交互实验室', items: [

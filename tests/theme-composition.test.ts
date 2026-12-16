@@ -1,5 +1,6 @@
 import type { Theme } from 'vitepress'
 import { describe, expect, it, vi } from 'vitest'
+import { resolveFullWidth } from '../packages/theme/src/client/full-width'
 import { resolveThemeLayout } from '../packages/theme/src/client/resolve-layout'
 
 describe('theme layout inheritance', () => {
@@ -43,5 +44,24 @@ describe('theme layout inheritance', () => {
     const base: Theme = {}
     base.extends = base
     expect(() => resolveThemeLayout(base)).toThrow('circular extends chain')
+  })
+})
+
+describe('full-width opt-in', () => {
+  it('falls back to the site-wide setting when the page does not set one', () => {
+    expect(resolveFullWidth(undefined, true)).toBe(true)
+    expect(resolveFullWidth(undefined, false)).toBe(false)
+    expect(resolveFullWidth(undefined, undefined)).toBe(false)
+  })
+
+  it('lets the page override the site-wide setting in both directions', () => {
+    expect(resolveFullWidth(true, false)).toBe(true)
+    expect(resolveFullWidth(false, true)).toBe(false)
+  })
+
+  it('ignores non-boolean values instead of coercing them', () => {
+    expect(resolveFullWidth('yes', false)).toBe(false)
+    expect(resolveFullWidth(1, false)).toBe(false)
+    expect(resolveFullWidth(undefined, 'yes')).toBe(false)
   })
 })

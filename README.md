@@ -20,6 +20,8 @@ npm run preview
 - 直接依赖 [Sinosaurus/vitepress-plugin-mermaid-image-preview](https://github.com/Sinosaurus/vitepress-plugin-mermaid-image-preview) `0.1.2`：图表渲染、缩放、拖动、明暗模式与共用预览弹窗，不复制实现。
 - 复用 [vitepress-demo-plugin](https://github.com/zh-lx/vitepress-demo-plugin) `1.8.0`：Vue 实例、多文件源码、代码展开与复制，统一从主题 Node 入口启用。
 - 标题旁 `navTags`：全站配置、页面覆盖、三种色调、移动端截断。纯文本标签，非文章分类筛选器。
+- 全宽布局：`fullWidth: true`（frontmatter 或 `themeConfig`）解除 688px 正文与 1440px 布局限制，隐藏右侧目录；窄屏自动收紧边距并让示例预览横向滚动。
+- 示例增强：每个 `<demo>` 右上角内置**全屏查看**与**在线编辑**（`@vue/repl`，懒加载、无外部 CDN），修改 Vue 源码即可实时调试。
 - `mermaidNativeLabels: true`：把 HTML 换行图切换为原生 SVG 标签，默认关闭，strict 不变。**图表里用了 `<br/>` 时必须开启**，否则渲染会报「Mermaid 返回的 SVG 无效」，见下文说明。
 - Node/Client 分离入口、主题 hook/slot 组合、示例路径白名单、VitePress 原生 Markdown HMR 依赖登记。
 
@@ -107,6 +109,10 @@ themeMarkdown(md, { demoRoot, mermaidNativeLabels: true })
 ```ts
 export { default } from 'vitepress-theme-nova'
 ```
+
+### 全宽页面
+
+页面级在 frontmatter 写 `fullWidth: true`，站点级在 `themeConfig` 写 `fullWidth: true`（页面级 `false` 可单独关闭），或直接用 VitePress 自带的 `pageClass: nova-full`。完整说明见[全宽布局与响应式](docs/full-width.md)。
 
 示例路径**相对 demoRoot**，一个标签独占一个 HTML 块：
 

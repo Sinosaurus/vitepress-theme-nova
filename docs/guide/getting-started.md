@@ -22,16 +22,10 @@ npm run preview
 
 ## 集成到另一套 VitePress 文档
 
-该包未发布到 npm。先在本仓库运行：
+从 npm 安装主题包，同时安装精确的 VitePress 与 Vue 版本（两者是 peerDependencies）：
 
 ```sh
-npm pack --workspace vitepress-theme-nova
-```
-
-把生成的 `.tgz` 拷入消费者工程并安装，同时安装精确的 VitePress 与 Vue 版本：
-
-```sh
-npm install -D ./vitepress-theme-nova-0.1.1.tgz vitepress@2.0.0-alpha.19 vue@3.5.43
+npm install -D vitepress-theme-nova vitepress@2.0.0-alpha.19 vue@3.5.43
 ```
 
 ### 1. 配置构建扩展
@@ -77,6 +71,20 @@ export { default } from 'vitepress-theme-nova'
 ```
 
 每个 `<demo />` 独占一个 HTML 块，前后留空行。这里使用**相对 demoRoot** 的路径，与插件原始默认的相对 Markdown 路径不同。
+
+## 全宽页面
+
+需要让示例、拓扑图或表格铺满侧栏右侧区域时，在页面 frontmatter 开启全宽：
+
+```yaml
+---
+fullWidth: true
+---
+```
+
+或在 `themeConfig` 里设置 `fullWidth: true` 作为全站默认值，再用页面级 `fullWidth: false` 关闭个别页面；也可以直接用 VitePress 的 `pageClass: nova-full`。
+
+全宽模式会解除 VitePress 默认的 688px 正文与 1440px 布局限制，并隐藏右侧「本页目录」。窄屏下正文内边距自动收紧，demo 预览区域允许横向滚动，不会出现页面级横向溢出。详见[全宽布局与响应式](/full-width)。
 
 ## 支持的演示语法
 

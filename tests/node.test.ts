@@ -38,7 +38,9 @@ describe('theme markdown', () => {
   it('uses upstream demo UI and registers all sources for native VitePress HMR', () => {
     const context = env()
     const html = setup().render(`<demo vue="Counter.vue" vueFiles="['Counter.vue', 'helper.ts']" title="Counter" />`, context)
-    expect(html).toContain('<vitepress-demo-box')
+    // Nova wraps upstream's box to add fullscreen and live-editing controls.
+    expect(html).toContain('<NovaDemoBox')
+    expect(html).not.toContain('<vitepress-demo-box')
     expect(decodeURIComponent(html)).toContain('export const count = 1')
     expect(context.includes).toEqual([path.join(root, 'Counter.vue'), path.join(root, 'helper.ts')])
     writeFileSync(path.join(root, 'helper.ts'), 'export const count = 2')

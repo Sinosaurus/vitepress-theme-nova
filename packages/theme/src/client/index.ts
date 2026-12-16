@@ -1,10 +1,13 @@
 import { defineComponent, h } from 'vue'
+import { useData } from 'vitepress'
 import type { DefaultTheme as DefaultThemeTypes, Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { withIrisTheme } from 'vitepress-plugin-mermaid-image-preview/theme'
 import type { MermaidThemeConfig } from 'vitepress-plugin-mermaid-image-preview/theme'
 import NavTags from '../components/NavTags.vue'
+import NovaDemoBox from '../components/NovaDemoBox.vue'
 import { resolveThemeLayout } from './resolve-layout'
+import { resolveFullWidth } from './full-width'
 import 'vitepress-plugin-mermaid-image-preview/style.css'
 import '../styles/theme.css'
 
@@ -17,6 +20,8 @@ export interface NavTag {
 export interface ThemeConfig extends DefaultThemeTypes.Config {
   /** Text badges next to the site title. Page frontmatter.navTags can override. */
   navTags?: Array<string | NavTag>
+  /** Make every doc page use the full-width layout. Page frontmatter.fullWidth overrides this. */
+  fullWidth?: boolean
 }
 
 export interface ThemeOptions {
@@ -32,13 +37,27 @@ export function createNovaTheme(options: ThemeOptions = {}): Theme {
   const Layout = resolveThemeLayout(base)
   const taggedTheme: Theme = {
     extends: base,
+    enhanceApp({ app }) {
+      // Markdown rewrites <vitepress-demo-box> to this wrapper, which adds the
+      // fullscreen and live-editing controls on top of the upstream demo UI.
+      app.component('NovaDemoBox', NovaDemoBox)
+    },
     Layout: defineComponent({
       name: 'NovaLayout',
       setup(_, { attrs, slots }) {
-        return () => h(Layout, attrs, {
-          ...slots,
-          'nav-bar-title-after': () => [slots['nav-bar-title-after']?.(), h(NavTags)],
-        })
+        const { frontmatter, theme } = useData()
+        return () => {
+          const fullWidth = resolveFullWidth(
+            (frontmatter.value as { fullWidth?: boolean }).fullWidth,
+            (theme.value as ThemeConfig).fullWidth,
+          )
+          // display: contents wrapper keeps VitePress' .Layout the only box while
+          // letting full-width mode be driven by frontmatter on SSR too.
+          return h('div', { class: ['nova-layout', fullWidth && 'nova-full'] }, h(Layout, attrs, {
+            ...slots,
+            'nav-bar-title-after': () => [slots['nav-bar-title-after']?.(), h(NavTags)],
+          }))
+        }
       },
     }),
   }

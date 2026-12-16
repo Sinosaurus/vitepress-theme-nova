@@ -96,7 +96,12 @@ export function themeMarkdown(md: MarkdownIt, options: ThemeMarkdownOptions): vo
         }
       }
       token.content = `<demo ${Array.from(attrs, ([key, value]) => `${key}="${value}"`).join(' ')} />`
-      return renderDemo(tokens, index, rendererOptions, env, renderer)
+      const rendered = renderDemo(tokens, index, rendererOptions, env, renderer)
+      // Route the box through Nova's wrapper (registered in the client entry)
+      // so it can add fullscreen and live-editing controls around upstream's UI.
+      return rendered
+        .replace('<vitepress-demo-box', `<NovaDemoBox nova-entry="${entry}"`)
+        .replaceAll('</vitepress-demo-box>', '</NovaDemoBox>')
     }
   }
   // Install last, preserving the previously installed syntax-highlighting fence.

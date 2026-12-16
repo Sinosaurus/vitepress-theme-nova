@@ -20,6 +20,8 @@ npm install -D vitepress-theme-nova vitepress@2.0.0-alpha.19 vue@3.5.43
 | `mermaid` | `11.17.2` | 随本包自动安装 |
 | `vitepress-demo-plugin` | `1.8.0` | 随本包自动安装 |
 | `vitepress-plugin-mermaid-image-preview` | `0.1.2` | 随本包自动安装 |
+| `@vue/repl` | `4.7.2` | 随本包自动安装（在线调试，按需加载） |
+| `es-module-shims` | `1.5.18` | 随本包自动安装（在线调试预览） |
 
 `vitepress` 与 `vue` 是 peerDependencies，不会自动装进你的工程。VitePress 2 仍是 alpha，alpha 之间 API 会变，版本必须与上表一致，混用可能直接构建失败。
 
@@ -58,6 +60,29 @@ export { default } from 'vitepress-theme-nova'
 ```css
 @import 'vitepress-theme-nova/style.css';
 ```
+
+## 全宽模式与响应式
+
+在页面 frontmatter 开启全宽：
+
+```yaml
+---
+fullWidth: true
+---
+```
+
+或在 `themeConfig` 中设置 `fullWidth: true` 作为全站默认值，再用页面级 `fullWidth: false` 关闭个别页面；也可以使用 VitePress 的 `pageClass: nova-full`。
+
+全宽模式解除 VitePress 默认的 688px 正文宽度与 1440px 布局宽度限制，隐藏右侧「本页目录」，把空间留给正文和组件示例。屏幕宽度小于 640px 时自动收紧正文内边距、demo 预览内边距，并允许示例区域横向滚动，避免宽图/宽容器把整页撑出横向滚动条。
+
+## 示例全屏与在线调试
+
+每个 `<demo>` 右上角自动出现两个按钮：
+
+- **全屏**：使用浏览器原生 Fullscreen API 放大示例，按 Esc 或再次点击退出。
+- **编辑源码**：在弹窗中打开基于 `@vue/repl` 的在线编辑器，可直接修改 Vue SFC（含多文件）并实时预览。编辑器与 Vue 运行时按需从站点自身资源加载，不依赖外部 CDN。
+
+在线调试只存在于浏览器端，不会写回仓库源码。动态拓扑图等交互示例可以直接用 `<demo vue="TopologyGraph.vue" />` 嵌入，详情见[动态拓扑图选型](https://github.com/Sinosaurus/vitepress-theme-nova/blob/main/docs/guide/topology.md)。
 
 ## Mermaid 换行标签（常见故障）
 
