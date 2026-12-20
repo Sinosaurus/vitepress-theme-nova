@@ -2,7 +2,7 @@
 
 可组合的 VitePress 2 主题：**Mermaid / 图片预览、Vue 组件展示与多文件源码、左上角导航标签**。
 
-主题包名为 `vitepress-theme-nova`，主题工厂为 `createNovaTheme`。根工程 `vitepress-theme-nova-workspace` 仅管理开发与文档，不发布；GitHub 仓库位于 [Sinosaurus/vitepress-theme-nova](https://github.com/Sinosaurus/vitepress-theme-nova)。
+主题包名为 `vitepress-theme-nova`，主题工厂为 `createNovaTheme`。根工程 `vitepress-theme-nova-workspace` 仅管理开发与文档，不发布；GitHub 仓库位于 [Sinosaurus/vitepress-theme-nova](https://github.com/Sinosaurus/vitepress-theme-nova)，在线文档与交互演示见 [GitHub Pages](https://sinosaurus.github.io/vitepress-theme-nova/)。
 
 ## 运行
 
@@ -38,7 +38,8 @@ npm run preview
   src/styles/                 主题样式
  docs/                        使用指南与真实组件示例
  tests/                       单元与浏览器回归
- .github/workflows/ci.yml      检查与构建，不部署
+ .github/workflows/ci.yml      检查与构建
+ .github/workflows/pages.yml   自动构建并部署文档至 GitHub Pages
 ```
 
 ## 消费者接入
@@ -169,4 +170,5 @@ npm 侧需预先在包设置页登记 trusted publisher：仓库 `Sinosaurus/vit
 - 上游弹窗使用原生 `<dialog>`，**Chrome 90 不支持**；未承诺兼容老浏览器。
 - **真实 ARM 性能、物理断网、完全离线安装**需分别验收。冷浏览器阻断外网测试已通过。
 - Demo 插件在客户端用 Shiki 高亮，体积尚未优化；无需 CDN，但不是极小首屏方案。
-- 仓库未自动部署网站。npm 包已发布为 [`vitepress-theme-nova`](https://www.npmjs.com/package/vitepress-theme-nova)，发布走 npm 的暂存审批流程，新版本需维护者用 2FA 批准后才对公众可见。
+- 在线文档与示例已通过 GitHub Pages 自动部署：[https://sinosaurus.github.io/vitepress-theme-nova/](https://sinosaurus.github.io/vitepress-theme-nova/)。
+- npm 包已发布为 [`vitepress-theme-nova`](https://www.npmjs.com/package/vitepress-theme-nova)，发布走 npm 的暂存审批流程，新版本需维护者用 2FA 批准后才对公众可见。

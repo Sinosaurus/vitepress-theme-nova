@@ -41,6 +41,9 @@ export default defineConfig<ThemeConfig>({
       ] },
     ],
     outline: { label: '本页目录', level: [2, 3] },
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/Sinosaurus/vitepress-theme-nova' },
+    ],
     docFooter: { prev: '上一页', next: '下一页' },
     returnToTopLabel: '回到顶部', sidebarMenuLabel: '菜单', darkModeSwitchLabel: '切换深色模式',
     footer: { message: 'Built on VitePress · 组件、源码与图表，一处呈现。' },
