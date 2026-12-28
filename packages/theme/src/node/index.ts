@@ -205,7 +205,7 @@ export function themeMarkdown(md: MarkdownIt, options: ThemeMarkdownOptions): vo
         const value = attrs.get(name)
         if (value !== undefined && /[&'=]/.test(value)) fail(`${name} must be plain text without &, apostrophes or =`)
       }
-      // VitePress alpha.19 consumes env.includes to addWatchFile(), clear its
+      // VitePress 2 alpha consumes env.includes to addWatchFile(), clear its
       // Markdown cache, and include the page in HMR updates. Both embedded source
       // strings and Vue components then refresh, including helper-only changes.
       env.includes ??= []

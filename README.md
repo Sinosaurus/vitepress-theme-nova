@@ -48,7 +48,7 @@ npm run preview
 ### 安装
 
 ```sh
-npm install -D vitepress-theme-nova vitepress@2.0.0-alpha.19 vue@3.5.43
+npm install -D vitepress-theme-nova vitepress@2.0.0-alpha.21 vue@3.5.43
 ```
 
 ### 依赖要求

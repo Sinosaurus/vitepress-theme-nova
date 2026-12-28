@@ -4,7 +4,7 @@
 
 ## 已锁定版本
 
-- VitePress `2.0.0-alpha.19`
+- VitePress `2.0.0-alpha.21`
 - Vue `3.5.43`
 - Mermaid `11.17.2`
 - `vitepress-plugin-mermaid-image-preview` `0.1.2`

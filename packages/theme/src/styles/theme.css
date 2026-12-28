@@ -48,6 +48,11 @@
 .nova-full .VPDoc.has-aside .content-container { max-width: none; }
 /* Keep the outline (aside) visible; VitePress still hides it below 1280px. */
 .nova-full .VPDoc .container { justify-content: flex-start; }
+/* VitePress >= 2.0.0-alpha.21 puts `overscroll-behavior: contain` on the
+   fixed, full-height `.aside-container`. The container is still there when the
+   outline fits the viewport, so wheel/touch scrolling over 「本页目录」 gets
+   swallowed instead of scrolling the page. Restore scroll chaining. */
+.VPDoc .aside .aside-container { overscroll-behavior: auto; }
 /* dvh is unsupported in older engines: the vh value remains a safe CSS fallback.
    This does not polyfill <dialog>, which still requires a modern browser. */
 .iris-preview { height: calc(100vh - 32px); height: calc(100dvh - 32px); }

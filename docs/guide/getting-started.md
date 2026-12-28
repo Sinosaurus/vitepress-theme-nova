@@ -25,7 +25,7 @@ npm run preview
 从 npm 安装主题包，同时安装精确的 VitePress 与 Vue 版本（两者是 peerDependencies）：
 
 ```sh
-npm install -D vitepress-theme-nova vitepress@2.0.0-alpha.19 vue@3.5.43
+npm install -D vitepress-theme-nova vitepress@2.0.0-alpha.21 vue@3.5.43
 ```
 
 ### 1. 配置构建扩展

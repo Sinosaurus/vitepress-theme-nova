@@ -242,3 +242,18 @@ test('editor is a full-viewport workspace that shares fullscreen with the previe
   await page.locator('[aria-label="退出全屏"]').first().click()
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
 })
+
+test('wheel over the page outline scrolls the document', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/full-width')
+  const outline = page.locator('.VPDoc .aside .VPDocAsideOutline')
+  await expect(outline).toBeVisible()
+  const box = (await outline.boundingBox())!
+  const x = Math.round(box.x + box.width / 2)
+  const y = Math.round(box.y + box.height / 2)
+  // The pointer must be over the fixed aside container, not the document.
+  expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.VPDoc .aside-container'), { x, y })).toBe(true)
+  await page.mouse.move(x, y)
+  await page.mouse.wheel(0, 400)
+  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(0)
+})

@@ -65,7 +65,7 @@ const vite = mergeConfig(existingViteConfig, themeViteConfig())
 
 主题把验证过的 Vue 文件及多文件源码登记到 VitePress 的 `env.includes`。VitePress 的 Markdown HMR 将监听这些源文件、清理页面缓存并重编译，避免组件逻辑更新但源码面板保持旧内容。
 
-这依赖已锁定的 VitePress alpha.19 行为。升级 VitePress 后，应分别修改 Vue 模板和 TS 辅助函数，检查运行行为与源码展示是否都更新。
+这依赖已锁定的 VitePress 2 alpha 行为。升级 VitePress 后，应分别修改 Vue 模板和 TS 辅助函数，检查运行行为与源码展示是否都更新。
 
 ## 路径和部署
 
