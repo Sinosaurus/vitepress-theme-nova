@@ -22,6 +22,7 @@ npm run preview
 - 标题旁 `navTags`：全站配置、页面覆盖、三种色调、移动端截断。纯文本标签，非文章分类筛选器。
 - 全宽布局：`fullWidth: true`（frontmatter 或 `themeConfig`）解除 688px 正文与 1440px 布局限制，保留右侧目录；窄屏自动收紧边距并让示例预览横向滚动。
 - 示例增强：每个 `<demo>` 右上角内置**全屏查看**与**在线编辑**（`@vue/repl`，懒加载、无外部 CDN）。编辑器占满视口，并与全屏预览共享全屏状态，可在编辑器内直接切换全屏。
+- 多实现 Tab 切换：`::: demo-tabs` 容器可将同一场景下的多种写法（如原生 JS、Vue 3、React 等）收拢在同一个一体化外框下切换，默认按需挂载，并支持可选 `sync` 跨示例全局同步。
 - 在线调试扩展点：`createNovaTheme({ demoEditor: { importMap, extraFiles, previewHeadHTML, enabled } })`，业务组件库可以把自己的 ESM 地址、共享辅助文件和预览样式注入编辑器，无需覆写主题组件。
 - `mermaidNativeLabels: true`：把 HTML 换行图切换为原生 SVG 标签，默认关闭，strict 不变。**图表里用了 `<br/>` 时必须开启**，否则渲染会报「Mermaid 返回的 SVG 无效」，见下文说明。
 - Node/Client 分离入口、主题 hook/slot 组合、示例路径白名单、VitePress 原生 Markdown HMR 依赖登记。
@@ -115,6 +116,24 @@ export { default } from 'vitepress-theme-nova'
 ### 全宽页面
 
 页面级在 frontmatter 写 `fullWidth: true`，站点级在 `themeConfig` 写 `fullWidth: true`（页面级 `false` 可单独关闭），或直接用 VitePress 自带的 `pageClass: nova-full`。完整说明见[全宽布局与响应式](docs/full-width.md)。
+
+### 多实现 Tab 切换（`demo-tabs`）
+
+需要把同一场景的多种实现（如原生 JS、Vue 3、React）收拢到同一个预览框里切换时，使用 `::: demo-tabs` 容器：
+
+```markdown
+::: demo-tabs sync="framework"
+@tab 原生 JS (@kaiyangjs/canvas)
+<demo vue="examples/dag-native.vue" title="原生 JS 实现" />
+
+@tab Vue 3 (@kaiyangjs/vue)
+<demo vue="examples/dag-vue.vue" title="Vue 3 实现" />
+:::
+```
+
+- **一体化外框**：自动消除内部 `<demo>` 重复的外边框，顶部 Tab 栏与预览区无缝融合，全屏查看、在线编辑、展开与复制代码均跟随当前 Tab。
+- **按需挂载**：仅渲染当前激活的 Tab，避免页面同时初始化多个重型画布或组件实例。
+- **可选全局同步**：设置 `sync="group"`（或简写 `::: demo-tabs group`）后，按 Tab 标题在当前页面及 `localStorage` 中同步选中状态；不需要联动时省略 `sync` 即可。
 
 ### 扩展在线调试
 

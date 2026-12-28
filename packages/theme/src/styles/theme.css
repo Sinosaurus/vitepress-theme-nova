@@ -125,3 +125,41 @@
   .nova-demo-shell__toolbar { top: 8px; right: 8px; }
   .nova-demo-editor__hint { display: none; }
 }
+
+/* Demo tabs: group multiple framework/implementation demos under one unified frame. */
+.nova-demo-tabs {
+  margin: 16px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+  overflow: hidden;
+}
+.nova-demo-tabs__bar {
+  display: flex; align-items: center; gap: 4px;
+  padding: 0 12px;
+  overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+.nova-demo-tabs__bar::-webkit-scrollbar { display: none; }
+.nova-demo-tabs__tab {
+  position: relative; flex-shrink: 0;
+  padding: 10px 12px;
+  border: 0; border-bottom: 2px solid transparent;
+  background: transparent; color: var(--vp-c-text-2);
+  font-size: 13px; font-weight: 500; line-height: 1.4;
+  white-space: nowrap; cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.nova-demo-tabs__tab:hover { color: var(--vp-c-text-1); }
+.nova-demo-tabs__tab:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: -2px; border-radius: 4px; }
+.nova-demo-tabs__tab.is-active {
+  color: var(--vp-c-brand-1);
+  border-bottom-color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+.nova-demo-tabs__panel > .nova-demo-shell > .vitepress-demo-plugin__container {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}

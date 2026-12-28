@@ -111,6 +111,25 @@ export default createNovaTheme({
 | `demoEditor.extraFiles` | 共享源码文件，如 `{ '_shared-helper.ts': rawCode }`。只注入被示例直接或间接引用的文件；示例自带同名文件优先。键是相对 `demoRoot` 的路径 |
 | `demoEditor.previewHeadHTML` | 注入预览 iframe `<head>` 的 HTML，可用于注入主题 CSS 变量 |
 
+## 多实现 Tab 切换（`demo-tabs`）
+
+使用 `::: demo-tabs` 容器可以将同一场景下的多种实现（如原生 JS、Vue 3、React）收拢到同一个一体化外框下切换展示：
+
+```markdown
+::: demo-tabs sync="framework"
+@tab 原生 JS (@kaiyangjs/canvas)
+<demo vue="examples/dag-native.vue" title="原生 JS 实现" />
+
+@tab Vue 3 (@kaiyangjs/vue)
+<demo vue="examples/dag-vue.vue" title="Vue 3 实现" />
+:::
+```
+
+- **按需挂载**：只渲染当前激活的 Tab 面板，避免同一页面同时初始化多个画布/重型组件。
+- **全局联动同步（可选）**：传入 `sync="group"`（或简写 `::: demo-tabs group`）后，按 Tab 标题同步同组所有实例并持久化到 `localStorage`。
+- **完整保留示例能力**：每个 Tab 内部继续使用 `<demo />`，全屏查看、在线编辑、代码展开与复制以及 HMR 依赖追踪均自动生效。
+- 也可以直接在 Markdown / Vue 中使用已全局注册的 `<NovaDemoTabs :tabs="['A', 'B']" sync="group">` 组件（插槽名为 `#tab-0`、`#tab-1` 等）。
+
 ## Mermaid 换行标签（常见故障）
 
 Mermaid 默认用 HTML 标签渲染节点文字，遇到 `<br/>` 时会输出**未闭合的 `<br>`**。预览插件用严格的 XML 解析校验 SVG，解析失败就会在页面上显示：

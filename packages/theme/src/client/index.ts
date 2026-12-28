@@ -6,6 +6,7 @@ import { withIrisTheme } from 'vitepress-plugin-mermaid-image-preview/theme'
 import type { MermaidThemeConfig } from 'vitepress-plugin-mermaid-image-preview/theme'
 import NavTags from '../components/NavTags.vue'
 import NovaDemoBox from '../components/NovaDemoBox.vue'
+import NovaDemoTabs from '../components/NovaDemoTabs.vue'
 import { resolveThemeLayout } from './resolve-layout'
 import { resolveFullWidth } from './full-width'
 import { NOVA_DEMO_EDITOR_KEY } from './demo-editor'
@@ -45,6 +46,7 @@ export function createNovaTheme(options: ThemeOptions = {}): Theme {
       // Markdown rewrites <vitepress-demo-box> to this wrapper, which adds the
       // fullscreen and live-editing controls on top of the upstream demo UI.
       app.component('NovaDemoBox', NovaDemoBox)
+      app.component('NovaDemoTabs', NovaDemoTabs)
       app.provide(NOVA_DEMO_EDITOR_KEY, options.demoEditor ?? {})
     },
     Layout: defineComponent({
@@ -72,6 +74,6 @@ export function createNovaTheme(options: ThemeOptions = {}): Theme {
   })
 }
 
-export { NavTags }
+export { NavTags, NovaDemoTabs }
 export type { DemoEditorOptions }
 export default createNovaTheme()

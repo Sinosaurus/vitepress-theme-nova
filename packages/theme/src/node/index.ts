@@ -17,6 +17,124 @@ function fail(message: string): never {
   throw new Error(`[nova demo] ${message}`)
 }
 
+function escapeSingleQuotedAttr(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll("'", '&#39;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+}
+
+function parseDemoTabsSync(raw: string): string | undefined {
+  const trimmed = raw.trim()
+  if (!trimmed) return undefined
+  const match = /^(?:sync="([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))$/.exec(trimmed)
+  if (!match) fail(`Invalid demo-tabs sync option: ${trimmed}`)
+  return match[1] ?? match[2]
+}
+
+function registerDemoTabs(md: MarkdownIt): void {
+  md.block.ruler.before('fence', 'nova_demo_tabs', (state, startLine, endLine, silent) => {
+    const startPos = state.bMarks[startLine]! + state.tShift[startLine]!
+    const startMax = state.eMarks[startLine]!
+    const opening = state.src.slice(startPos, startMax)
+    const openMatch = /^(:{3,})\s*demo-tabs(?:\s+(.*?))?\s*$/.exec(opening)
+    if (!openMatch) return false
+
+    const marker = openMatch[1]!
+    const sync = parseDemoTabsSync(openMatch[2] ?? '')
+
+    let closeLine = -1
+    let inFence: string | null = null
+    for (let line = startLine + 1; line < endLine; line++) {
+      const pos = state.bMarks[line]! + state.tShift[line]!
+      const max = state.eMarks[line]!
+      const text = state.src.slice(pos, max).trim()
+      const fenceMatch = /^(`{3,}|~{3,})/.exec(text)
+      if (fenceMatch) {
+        const fence = fenceMatch[1]!
+        if (!inFence) inFence = fence[0]!
+        else if (fence[0] === inFence) inFence = null
+        continue
+      }
+      if (!inFence && text.startsWith(marker) && /^:+$/.test(text)) {
+        closeLine = line
+        break
+      }
+    }
+    if (closeLine === -1) return false
+    if (silent) return true
+
+    const sections: Array<{ title: string; start: number; end: number }> = []
+    let current: { title: string; start: number } | null = null
+    inFence = null
+    for (let line = startLine + 1; line < closeLine; line++) {
+      const pos = state.bMarks[line]! + state.tShift[line]!
+      const max = state.eMarks[line]!
+      const text = state.src.slice(pos, max).trim()
+      const fenceMatch = /^(`{3,}|~{3,})/.exec(text)
+      if (fenceMatch) {
+        const fence = fenceMatch[1]!
+        if (!inFence) inFence = fence[0]!
+        else if (fence[0] === inFence) inFence = null
+        continue
+      }
+      if (!inFence) {
+        const tabMatch = /^@tab\s+(.+)$/.exec(text)
+        if (tabMatch) {
+          if (current) sections.push({ title: current.title, start: current.start, end: line })
+          current = { title: tabMatch[1]!.trim(), start: line + 1 }
+          continue
+        }
+        if (!current && text !== '') {
+          fail('demo-tabs content must start with an "@tab <title>" line')
+        }
+      }
+    }
+    if (current) sections.push({ title: current.title, start: current.start, end: closeLine })
+    if (sections.length === 0) fail('demo-tabs requires at least one "@tab <title>" section')
+
+    const openToken = state.push('nova_demo_tabs_open', 'NovaDemoTabs', 1)
+    openToken.block = true
+    openToken.map = [startLine, closeLine]
+    openToken.meta = { tabs: sections.map(section => section.title), sync }
+
+    const oldParentType = state.parentType
+    const oldLineMax = state.lineMax
+    state.parentType = 'container' as typeof state.parentType
+    for (let i = 0; i < sections.length; i++) {
+      const section = sections[i]!
+      const panelOpen = state.push('nova_demo_tabs_panel_open', 'template', 1)
+      panelOpen.block = true
+      panelOpen.meta = { index: i }
+      state.lineMax = section.end
+      state.md.block.tokenize(state, section.start, section.end)
+      const panelClose = state.push('nova_demo_tabs_panel_close', 'template', -1)
+      panelClose.block = true
+    }
+    state.parentType = oldParentType
+    state.lineMax = oldLineMax
+
+    const closeToken = state.push('nova_demo_tabs_close', 'NovaDemoTabs', -1)
+    closeToken.block = true
+    state.line = closeLine + 1
+    return true
+  })
+
+  md.renderer.rules.nova_demo_tabs_open = (tokens, idx) => {
+    const meta = tokens[idx]!.meta as { tabs: string[]; sync?: string }
+    const tabsAttr = escapeSingleQuotedAttr(JSON.stringify(meta.tabs))
+    const syncAttr = meta.sync ? ` sync="${meta.sync}"` : ''
+    return `<NovaDemoTabs :tabs='${tabsAttr}'${syncAttr}>\n`
+  }
+  md.renderer.rules.nova_demo_tabs_panel_open = (tokens, idx) => {
+    const meta = tokens[idx]!.meta as { index: number }
+    return `<template #tab-${meta.index}>\n`
+  }
+  md.renderer.rules.nova_demo_tabs_panel_close = () => '</template>\n'
+  md.renderer.rules.nova_demo_tabs_close = () => '</NovaDemoTabs>\n'
+}
+
 function inside(root: string, file: string): boolean {
   const relative = path.relative(root, file)
   return relative !== '' && !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative)
@@ -36,6 +154,7 @@ export function themeMarkdown(md: MarkdownIt, options: ThemeMarkdownOptions): vo
   const root = realpathSync(options.demoRoot)
   if (!statSync(root).isDirectory() || /['"\r\n]/.test(root)) fail('Invalid demoRoot')
   const original = { html_inline: md.renderer.rules.html_inline!, html_block: md.renderer.rules.html_block! }
+  registerDemoTabs(md)
   vitepressDemoPlugin(md, { demoDir: root, tab: { order: 'vue', select: 'vue' } })
 
   const validateFile = (value: string, entry = false): string => {
