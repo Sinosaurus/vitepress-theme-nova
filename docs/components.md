@@ -50,3 +50,27 @@ flowchart LR
 <demo vue="SharedHelper.vue" title="共享辅助文件" />
 
 这里的 `_shared-helper.ts` 没有写在 `vueFiles` 中，而是由 `docs/.vitepress/theme/index.ts` 的 `demoEditor.extraFiles` 提供。
+
+## 多实现 Tab 切换
+
+同一个场景有多种实现时，可以用 `::: demo-tabs` 把每个实现放进一个 Tab，页面只会渲染当前选中的示例。下面用「组合式 API」和「选项式 API」实现同一个计数器：
+
+::: demo-tabs
+@tab 组合式 API
+<demo vue="TabsComposition.vue" title="组合式 API 实现" />
+
+@tab 选项式 API
+<demo vue="TabsOptions.vue" title="选项式 API 实现" />
+:::
+
+每个 Tab 内仍然可以使用全屏、编辑源码和复制等完整能力。当页面上有多个 `demo-tabs` 实例需要联动时，可以为它们设置相同的 `sync` 分组：
+
+```markdown
+::: demo-tabs sync="counter"
+@tab 组合式 API
+<demo vue="TabsComposition.vue" />
+
+@tab 选项式 API
+<demo vue="TabsOptions.vue" />
+:::
+```

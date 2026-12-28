@@ -176,7 +176,7 @@ test('full-width layout, responsive overflow and demo fullscreen/live-edit contr
   expect(full.outlineLinks).toBeGreaterThan(0)
 
   await page.goto('/components')
-  await expect(page.locator('[aria-label="全屏查看"]')).toHaveCount(3)
+  await expect(page.locator('[aria-label="全屏查看"]')).toHaveCount(4)
   await expect(page.locator('.nova-demo-shell__toolbar').first().locator('button')).toHaveCount(2)
   await page.locator('[aria-label="全屏查看"]').first().click()
   await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('nova-demo-shell') ?? false)).toBe(true)
@@ -201,7 +201,7 @@ test('full-width layout, responsive overflow and demo fullscreen/live-edit contr
 test('demoEditor extraFiles and previewHeadHTML reach the live editor', async ({ page }) => {
   await page.goto('/components')
   const editButtons = page.locator('[aria-label="编辑源码"]')
-  await expect(editButtons).toHaveCount(3)
+  await expect(editButtons).toHaveCount(4)
   await editButtons.nth(2).click()
 
   const dialog = page.locator('.nova-demo-editor')
@@ -256,4 +256,31 @@ test('wheel over the page outline scrolls the document', async ({ page }) => {
   await page.mouse.move(x, y)
   await page.mouse.wheel(0, 400)
   await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(0)
+})
+
+test('demo tabs switch between multiple example implementations', async ({ page }) => {
+  await page.goto('/components')
+  const tabs = page.locator('.nova-demo-tabs').first()
+  await tabs.scrollIntoViewIfNeeded()
+  const compositionTab = tabs.getByRole('tab', { name: '组合式 API', exact: true })
+  const optionsTab = tabs.getByRole('tab', { name: '选项式 API', exact: true })
+  await expect(compositionTab).toHaveAttribute('aria-selected', 'true')
+  await expect(optionsTab).toHaveAttribute('aria-selected', 'false')
+
+  await expect(tabs.getByTestId('tabs-composition-value')).toHaveText('0')
+  await tabs.getByRole('button', { name: '组合式 +1' }).click()
+  await expect(tabs.getByTestId('tabs-composition-value')).toHaveText('1')
+  await expect(tabs.getByTestId('tabs-options-value')).toHaveCount(0)
+
+  await optionsTab.click()
+  await expect(optionsTab).toHaveAttribute('aria-selected', 'true')
+  await expect(compositionTab).toHaveAttribute('aria-selected', 'false')
+  await expect(tabs.getByTestId('tabs-options-value')).toHaveText('0')
+  await tabs.getByRole('button', { name: '选项式 +1' }).click()
+  await expect(tabs.getByTestId('tabs-options-value')).toHaveText('1')
+  await expect(tabs.getByTestId('tabs-composition-value')).toHaveCount(0)
+
+  await optionsTab.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(compositionTab).toHaveAttribute('aria-selected', 'true')
 })
