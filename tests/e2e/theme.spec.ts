@@ -1,4 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const themeVersion = (JSON.parse(readFileSync(new URL('../../packages/theme/package.json', import.meta.url), 'utf8')) as { version: string }).version
+const docsTags = `v${themeVersion}主题`
 
 async function openSources(page: Page) {
   const demo = page.locator('.vitepress-demo-plugin__container').first()
@@ -11,12 +15,12 @@ test('tags follow route, remain visible on narrow screens, and back navigation w
   await page.goto('/')
   await expect(page).toHaveTitle('Nova')
   await expect(page.locator('.VPNavBarTitle .title')).toContainText('Nova')
-  await expect(page.locator('.st-nav-tags')).toHaveText('v0.1主题')
+  await expect(page.locator('.st-nav-tags')).toHaveText(docsTags)
   await page.getByRole('link', { name: '探索组件演示' }).click()
   await expect(page.locator('.st-nav-tags')).toHaveText('DemoVue 3')
   expect(await page.locator('.st-nav-tag').evaluateAll(tags => tags.every(el => el.scrollWidth <= el.clientWidth))).toBe(true)
   await page.goBack()
-  await expect(page.locator('.st-nav-tags')).toHaveText('v0.1主题')
+  await expect(page.locator('.st-nav-tags')).toHaveText(docsTags)
   await page.goForward()
   await expect(page.locator('.st-nav-tags')).toHaveText('DemoVue 3')
   await page.setViewportSize({ width: 390, height: 844 })

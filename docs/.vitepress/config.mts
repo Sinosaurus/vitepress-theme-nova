@@ -1,8 +1,10 @@
 import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
 import { defineConfig } from 'vitepress'
 import type { ThemeConfig } from 'vitepress-theme-nova'
 import { themeMarkdown, themeViteConfig } from 'vitepress-theme-nova/node'
 
+const { version: themeVersion } = createRequire(import.meta.url)('../../packages/theme/package.json') as { version: string }
 const demoRoot = fileURLToPath(new URL('../examples', import.meta.url))
 // The same ESM file is served statically for the live editor (see theme/index.ts).
 const replDemoLib = fileURLToPath(new URL('../public/repl-libs/demo-lib.js', import.meta.url))
@@ -20,7 +22,7 @@ export default defineConfig<ThemeConfig>({
   markdown: { config(md) { themeMarkdown(md, { demoRoot, mermaidNativeLabels: true }) } },
   themeConfig: {
     logo: '/logo.svg',
-    navTags: [{ text: 'v0.1', tone: 'neutral' }, { text: '主题', tone: 'brand' }],
+    navTags: [{ text: `v${themeVersion}`, tone: 'neutral' }, { text: '主题', tone: 'brand' }],
     nav: [
       { text: '开始使用', link: '/guide/getting-started' },
       { text: '组件演示', link: '/components' },
